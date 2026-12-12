@@ -7,13 +7,14 @@ const { spawnSync } = require('child_process');
 
 const root = path.join(__dirname, '..');
 
-test('single-file build lists opening_grace after game modules', () => {
+test('build script lists opening_grace after game modules', () => {
   const src = fs.readFileSync(path.join(root, '_build_single.js'), 'utf8');
-  assert.match(src, /opening_grace\.js/);
-  const list = src.match(/const jsFiles = \[([^\]]+)\]/);
-  assert.ok(list, 'jsFiles list missing');
-  assert.ok(list[1].indexOf('game.js') < list[1].indexOf('opening_grace.js'));
-  assert.ok(list[1].indexOf('opening_grace.js') < list[1].indexOf('main.js'));
+  const start = src.indexOf('const jsOrder = [');
+  assert.ok(start >= 0, 'jsOrder list missing');
+  const chunk = src.slice(start, src.indexOf('];', start));
+  assert.match(chunk, /opening_grace\.js/);
+  assert.ok(chunk.indexOf('game.js') < chunk.indexOf('opening_grace.js'));
+  assert.ok(chunk.indexOf('opening_grace.js') < chunk.indexOf('main.js'));
 });
 
 test('game reset passes existing bots into createBot', () => {
@@ -21,14 +22,7 @@ test('game reset passes existing bots into createBot', () => {
   assert.match(src, /createBot\(this\.buildings, ppos, this\.bots\)/);
 });
 
-test('spatial wrapper still injects spatial.js in front of spawn_spacing', () => {
-  const single = fs.readFileSync(path.join(root, '_build_single.js'), 'utf8');
-  const wrap = fs.readFileSync(path.join(root, '_build_with_spatial.js'), 'utf8');
-  assert.match(single, /'game\.js', 'spawn_spacing\.js'/);
-  assert.match(wrap, /spatial\.js/);
-});
-
-test('production bundle includes opening grace and spatial grid', () => {
+test('production bundle includes the casual opening-grace patch', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'br-lite-build-'));
   const copy = (rel) => {
     const dest = path.join(tmp, rel);
@@ -36,12 +30,11 @@ test('production bundle includes opening grace and spatial grid', () => {
     fs.copyFileSync(path.join(root, rel), dest);
   };
   copy('_build_single.js');
-  copy('_build_with_spatial.js');
   copy('css/style.css');
   for (const name of fs.readdirSync(path.join(root, 'js'))) {
     copy(path.join('js', name));
   }
-  const result = spawnSync(process.execPath, ['_build_with_spatial.js'], {
+  const result = spawnSync(process.execPath, ['_build_single.js'], {
     cwd: tmp,
     encoding: 'utf8',
   });
@@ -50,4 +43,9 @@ test('production bundle includes opening grace and spatial grid', () => {
   assert.match(html, /openingGracePatch/);
   assert.match(html, /attachBuildingGrid/);
   assert.match(html, /match-overlay/);
+  assert.ok(html.indexOf('function attachBuildingGrid') > html.indexOf('function Game'), 'spatial.js must load after game.js');
+  assert.match(html, /easyPeacefulStep/);
+  assert.match(html, /botOpenWindow/);
+  const dist = fs.readFileSync(path.join(tmp, 'dist', 'index.html'), 'utf8');
+  assert.match(dist, /openingGracePatch/);
 });

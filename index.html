@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="description" content="免费网页大逃杀：缩圈、搜打装、狙击开镜、人机对战。点开即玩，无需下载。" />
   <meta name="theme-color" content="#0b0f14" />
-  <meta property="og:title" content="大逃杀 · 轻量版 Battle Royale Lite" />
+  <meta property="og:title" content="小游戏试手 · 大逃杀轻量版" />
   <meta property="og:description" content="浏览器里玩的吃鸡小游戏：缩圈、搜打装、狙击开镜。免费在线。" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary" />
-  <title>大逃杀轻量版 · Battle Royale Lite</title>
+  <title>小游戏试手 · 大逃杀轻量版</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect fill='%230b0f14' width='64' height='64' rx='12'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%233ddc97' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23c084fc'/%3E%3C/svg%3E" />
   <style>
 :root {
@@ -64,6 +64,8 @@ html, body {
     radial-gradient(ellipse at 70% 80%, rgba(76, 201, 240, 0.1), transparent 40%),
     linear-gradient(160deg, #0b0f14 0%, #121a24 50%, #0a1018 100%);
   z-index: 20;
+  overflow-y: auto;
+  padding: 16px;
 }
 
 .menu-card {
@@ -75,6 +77,8 @@ html, body {
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
   backdrop-filter: blur(12px);
   text-align: center;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
 }
 
 .menu-card.small {
@@ -314,7 +318,19 @@ kbd {
   z-index: 15;
   text-shadow: 0 0 4px #000, 0 0 8px rgba(61, 220, 151, 0.6);
   transform: translate(0, 0);
-  will-change: left, top;
+  will-change: left, top, transform;
+  transition: color 0.06s ease, transform 0.06s ease;
+}
+
+#crosshair.hit {
+  color: var(--gold);
+  transform: scale(1.32) rotate(45deg);
+}
+
+#crosshair.kill {
+  color: var(--danger);
+  transform: scale(1.55) rotate(45deg);
+  text-shadow: 0 0 5px #000, 0 0 12px rgba(255, 92, 92, 0.9);
 }
 
 #bottom-hud {
@@ -405,6 +421,10 @@ kbd {
   margin-left: auto;
 }
 
+#weapon-slots {
+  pointer-events: auto;
+}
+
 .slot {
   width: 64px;
   height: 56px;
@@ -418,6 +438,11 @@ kbd {
   font-size: 0.7rem;
   color: var(--muted);
   backdrop-filter: blur(8px);
+}
+
+.slot[data-slot] {
+  pointer-events: auto;
+  cursor: pointer;
 }
 
 .slot.active {
@@ -458,8 +483,8 @@ kbd {
   color: #fff;
   padding: 10px 18px;
   border-radius: 10px;
-  font-weight: 600;
   font-size: 0.9rem;
+  font-weight: 600;
   z-index: 12;
   animation: pulse 1s ease infinite;
   pointer-events: none;
@@ -583,6 +608,125 @@ kbd {
   opacity: 1;
 }
 
+.touch-only,
+#mobile-controls {
+  display: none;
+}
+
+#mobile-controls {
+  position: absolute;
+  inset: 0;
+  z-index: 18;
+  pointer-events: none;
+}
+
+.touch-ui #mobile-controls {
+  display: block;
+}
+
+.touch-ui .desktop-only {
+  display: none !important;
+}
+
+.touch-ui .touch-only {
+  display: block;
+}
+
+.touch-ui #game,
+.touch-ui #hud.playing {
+  cursor: default;
+  touch-action: none;
+}
+
+.touch-ui .slot .key {
+  display: none;
+}
+
+.touch-ui #btn-mute {
+  top: 54px;
+  left: 8px;
+  padding: 6px 9px;
+  font-size: 0.72rem;
+}
+
+.touch-ui #kill-feed .kill-item:nth-child(n + 4) {
+  display: none;
+}
+
+.touch-stick {
+  position: absolute;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(8, 12, 18, 0.42);
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.28);
+  pointer-events: auto;
+  touch-action: none;
+}
+
+#move-stick {
+  left: max(16px, env(safe-area-inset-left));
+}
+
+#aim-stick {
+  right: max(16px, env(safe-area-inset-right));
+  border-color: rgba(255, 200, 87, 0.35);
+}
+
+.stick-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 48px;
+  height: 48px;
+  margin: -24px 0 0 -24px;
+  border-radius: 50%;
+  background: rgba(232, 240, 255, 0.26);
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+  transform: translate(0, 0);
+}
+
+#aim-stick .stick-knob {
+  background: rgba(255, 200, 87, 0.3);
+}
+
+.touch-actions {
+  position: absolute;
+  right: max(136px, calc(env(safe-area-inset-right) + 136px));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: repeat(2, 46px);
+  gap: 9px;
+  pointer-events: auto;
+}
+
+.touch-btn {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(8, 12, 18, 0.72);
+  color: var(--text);
+  font: 700 13px var(--font);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.26);
+  touch-action: manipulation;
+}
+
+.touch-btn:active,
+.touch-btn.active {
+  color: #04140c;
+  background: var(--accent);
+  border-color: transparent;
+}
+
+.touch-btn.unavailable {
+  opacity: 0.42;
+}
+
 @media (max-width: 640px) {
   .menu-card {
     padding: 22px 16px;
@@ -601,12 +745,87 @@ kbd {
     scale: 0.9;
   }
   .hp-block {
-    width: 150px;
+    width: 126px;
+    padding: 8px;
+  }
+  .weapon-block {
+    min-width: 108px;
+    padding: 8px 10px;
+  }
+  #bottom-hud {
+    left: 10px;
+    right: 10px;
+    bottom: 132px;
+    gap: 7px;
+  }
+  .slots {
+    position: absolute;
+    left: 0;
+    bottom: 70px;
+    margin-left: 0;
   }
   .slot {
-    width: 48px;
-    height: 48px;
+    width: 44px;
+    height: 42px;
     font-size: 0.62rem;
+  }
+  #pickup-hint {
+    bottom: 244px;
+  }
+  #move-hint {
+    bottom: 288px;
+  }
+  #kill-feed {
+    top: 132px;
+    right: 10px;
+    width: min(220px, 58vw);
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  #game,
+  #hud.playing {
+    cursor: default;
+    touch-action: none;
+  }
+  #mobile-controls {
+    display: block;
+  }
+  .desktop-only {
+    display: none !important;
+  }
+  .touch-only {
+    display: block;
+  }
+  #btn-mute {
+    top: 54px;
+    left: 8px;
+    padding: 8px 11px;
+    font-size: 0.72rem;
+  }
+  #kill-feed .kill-item:nth-child(n + 4) {
+    display: none;
+  }
+  .slot .key {
+    display: none;
+  }
+}
+
+@media (max-height: 620px) and (hover: none) and (pointer: coarse) {
+  .touch-stick {
+    width: 92px;
+    height: 92px;
+  }
+  .stick-knob {
+    width: 42px;
+    height: 42px;
+    margin: -21px 0 0 -21px;
+  }
+  .touch-actions {
+    right: max(118px, calc(env(safe-area-inset-right) + 118px));
+  }
+  #bottom-hud {
+    bottom: 108px;
   }
 }
 
@@ -620,6 +839,14 @@ kbd {
   backdrop-filter: blur(6px);
 }
 
+#match-overlay {
+  z-index: 22;
+}
+
+#match-overlay h2 {
+  margin-bottom: 8px;
+}
+
 #boot-ok{position:fixed;left:12px;bottom:12px;z-index:5;color:#3ddc97;font-size:12px;opacity:.75;pointer-events:none}
   </style>
 </head>
@@ -628,7 +855,7 @@ kbd {
     <div id="menu" class="screen">
       <div class="menu-card">
         <p class="badge">BATTLE ROYALE LITE · ONLINE</p>
-        <h1>大逃杀 · 轻量版</h1>
+        <h1>小游戏试手 · 大逃杀</h1>
         <p class="subtitle">缩圈 · 搜打装 · 狙击开镜 · 最后一人获胜</p>
         <div class="menu-stats">
           <div><span>地图</span><strong>2000×2000</strong></div>
@@ -640,14 +867,14 @@ kbd {
           <button type="button" class="diff-btn active" data-diff="normal">标准</button>
           <button type="button" class="diff-btn" data-diff="hard">困难</button>
         </div>
-        <p class="menu-tips" id="menu-diff-tip">当前难度：标准 · 16 人机 · 会主动追杀</p>
+        <p class="menu-tips" id="menu-diff-tip">当前难度：标准 · 16 人机（共17人） · 会主动追杀</p>
         <button id="btn-start" class="btn primary" type="button">开始匹配</button>
         <div class="menu-actions">
           <button id="btn-share" class="btn ghost" type="button">复制链接分享</button>
           <button id="btn-fullscreen" class="btn ghost" type="button">全屏</button>
         </div>
         <p class="best-score" id="best-score">历史最佳击杀 0 · 吃鸡 0 次</p>
-        <div class="controls-hint">
+        <div class="controls-hint desktop-only">
           <h3>操作说明</h3>
           <ul>
             <li><kbd>W A S D</kbd> 移动 · <kbd>Shift</kbd> 冲刺</li>
@@ -657,7 +884,23 @@ kbd {
             <li><kbd>1-4</kbd> 切枪 · <kbd>Q/E</kbd> 医疗 · <kbd>M</kbd> 音效</li>
           </ul>
         </div>
+        <div class="controls-hint touch-only">
+          <h3>触屏操作</h3>
+          <ul>
+            <li>左摇杆移动，推到底自动冲刺</li>
+            <li>右摇杆瞄准并射击，点武器栏切枪</li>
+            <li>使用右侧按钮开镜、换弹、医疗和拾取</li>
+          </ul>
+        </div>
         <p class="menu-tips">纯前端单机 · 可发给好友用浏览器打开</p>
+      </div>
+    </div>
+
+    <div id="match-overlay" class="screen hidden" aria-live="polite">
+      <div class="menu-card small">
+        <p class="badge">MATCHMAKING</p>
+        <h2 id="match-overlay-text">正在匹配…</h2>
+        <p class="menu-tips" id="match-overlay-tip">准备部署</p>
       </div>
     </div>
 
@@ -667,7 +910,7 @@ kbd {
       <canvas id="game"></canvas>
       <canvas id="minimap" width="160" height="160"></canvas>
       <div id="top-bar">
-        <div class="pill" id="alive-count">存活 9</div>
+        <div class="pill" id="alive-count">存活 17/17</div>
         <div class="pill" id="zone-info">安全区 稳定</div>
         <div class="pill" id="kill-count">击杀 0</div>
       </div>
@@ -690,6 +933,20 @@ kbd {
       <div id="pickup-hint" class="hidden"></div>
       <div id="zone-warn" class="hidden">毒圈伤害中！跟随紫色箭头进圈</div>
       <div id="move-hint" class="hidden">WASD 移动 · 右键/C 开镜(狙击) · F 拾枪</div>
+      <div id="mobile-controls" aria-label="触屏操作">
+        <div id="move-stick" class="touch-stick" aria-label="移动摇杆">
+          <div class="stick-knob"></div>
+        </div>
+        <div id="aim-stick" class="touch-stick" aria-label="瞄准与射击摇杆">
+          <div class="stick-knob"></div>
+        </div>
+        <div class="touch-actions">
+          <button id="touch-scope" class="touch-btn" type="button" aria-label="切换开镜">镜</button>
+          <button id="touch-reload" class="touch-btn" type="button" aria-label="换弹">换</button>
+          <button id="touch-medkit" class="touch-btn" type="button" aria-label="使用医疗包">医</button>
+          <button id="touch-pickup" class="touch-btn" type="button" aria-label="拾取物资">拾</button>
+        </div>
+      </div>
     </div>
 
     <div id="pause" class="screen hidden">
@@ -730,7 +987,7 @@ window.onerror = function(msg, src, line, col, err) {
 };
 
 try {
-/** 游戏常量与武器 — 加强难度版 */
+/** 游戏常量与武器 — 休闲有开局保护，标准/困难保持强度 */
 
 const WORLD = {
   size: 2000,
@@ -746,16 +1003,22 @@ const DIFFICULTY_PRESETS = {
     botDamageMul: 0.72,
     botAccuracyMin: 0.38,
     botAccuracyMax: 0.58,
-    botShootChance: 0.62,
-    botEngageBonus: 70,
+    botShootChance: 0.42,
+    botEngageBonus: 28,
     botHp: 90,
     botArmedChance: 0.55,
-    botHuntChance: 0.35,
+    botHuntChance: 0.14,
     playerHp: 110,
     playerStartArmor: 25,
     playerStartMedkits: 1,
     playerStartAmmo: 50,
-    playerInvuln: 1.0,
+    playerInvuln: 6.0, // baseline 5.0
+    spawnMinPlayerDist: 1020, // baseline 560; beyond sniper 900, map 2000
+    spawnMinBotDist: 400, // baseline 280
+    botPlayerGrace: 9.5, // baseline 6.5
+    botPlayerEngageCap: 430, // bots only shoot/hunt player at on-screen-ish range
+    botOpenWindow: 14, // opening loot/wander; reduced bot-bot fights
+    botOpenFightRange: 165,
     aimAssist: 0.1,
     zoneScale: 1.0, // 毒圈节奏倍率（越小越紧）
     label: '休闲',
@@ -775,6 +1038,9 @@ const DIFFICULTY_PRESETS = {
     playerStartMedkits: 0,
     playerStartAmmo: 24,
     playerInvuln: 0.6,
+    spawnMinPlayerDist: 240,
+    spawnMinBotDist: 0,
+    botPlayerGrace: 0,
     aimAssist: 0.06,
     zoneScale: 0.85,
     label: '标准',
@@ -794,6 +1060,9 @@ const DIFFICULTY_PRESETS = {
     playerStartMedkits: 0,
     playerStartAmmo: 12,
     playerInvuln: 0.3,
+    spawnMinPlayerDist: 180,
+    spawnMinBotDist: 0,
+    botPlayerGrace: 0,
     aimAssist: 0.03,
     zoneScale: 0.7,
     label: '困难',
@@ -817,6 +1086,12 @@ function applyDifficulty(level) {
   BALANCE.playerStartMedkits = p.playerStartMedkits;
   BALANCE.playerStartAmmo = p.playerStartAmmo;
   BALANCE.playerInvuln = p.playerInvuln;
+  BALANCE.spawnMinPlayerDist = p.spawnMinPlayerDist != null ? p.spawnMinPlayerDist : 240;
+  BALANCE.spawnMinBotDist = p.spawnMinBotDist || 0;
+  BALANCE.botPlayerGrace = p.botPlayerGrace || 0;
+  BALANCE.botPlayerEngageCap = p.botPlayerEngageCap || 0;
+  BALANCE.botOpenWindow = p.botOpenWindow || 0;
+  BALANCE.botOpenFightRange = p.botOpenFightRange || 0;
   BALANCE.aimAssist = p.aimAssist;
   BALANCE.scopeAimAssist = Math.max(0.08, p.aimAssist + 0.08);
   BALANCE.zoneScale = p.zoneScale;
@@ -894,12 +1169,24 @@ const BALANCE = {
   playerStartAmmo: 24,
   playerHp: 100,
   playerInvuln: 0.6,
+  spawnMinPlayerDist: 240,
+  spawnMinBotDist: 0,
+  botPlayerGrace: 0,
+  botPlayerEngageCap: 0,
+  botOpenWindow: 0,
+  botOpenFightRange: 0,
   autoPickupR: 28,
   aimAssist: 0.06,
   lookAhead: 0.16,
   scopeAimAssist: 0.14,
   zoneScale: 0.85,
 };
+
+
+function rosterLabel(botCount) {
+  const n = botCount != null ? botCount : WORLD.botCount;
+  return n + ' 人机（共' + (n + 1) + '人）';
+}
 
 function pickLootType() {
   const total = LOOT_TYPES.reduce(function (s, t) { return s + t.weight; }, 0);
@@ -1072,7 +1359,6 @@ function createWorld() {
 
 function createBuildings() {
   const buildings = [];
-  // 几个预设小镇簇 + 随机散布
   const clusters = [
     { x: 420, y: 480 },
     { x: 1500, y: 520 },
@@ -1114,7 +1400,6 @@ function tryAddBuilding(buildings, x, y) {
     roof: pal.roof,
     trim: pal.trim,
     window: pal.window,
-    // 兼容旧字段
     color: pal.wall,
     doorSide: Math.floor(Math.random() * 4),
     style: Math.random() < 0.3 ? 'warehouse' : 'house',
@@ -1123,7 +1408,6 @@ function tryAddBuilding(buildings, x, y) {
 }
 
 function createRoads(buildings) {
-  // 十字主干道 + 几条斜路
   const roads = [
     { x1: 80, y1: WORLD.size / 2, x2: WORLD.size - 80, y2: WORLD.size / 2, w: 42 },
     { x1: WORLD.size / 2, y1: 80, x2: WORLD.size / 2, y2: WORLD.size - 80, w: 42 },
@@ -1131,7 +1415,6 @@ function createRoads(buildings) {
     { x1: 300, y1: 1600, x2: 1650, y2: 1400, w: 28 },
     { x1: 250, y1: 900, x2: 800, y2: 400, w: 24 },
   ];
-  // 连接部分建筑的小径
   for (let i = 0; i < Math.min(8, buildings.length); i++) {
     const b = buildings[i];
     roads.push({
@@ -1165,7 +1448,6 @@ function createPonds(buildings) {
 
 function createTrees(buildings, ponds) {
   const trees = [];
-  // 移动端 / 低性能少画树
   const isMobile = typeof window !== 'undefined' && (window.innerWidth < 900 || /Mobile|Android/i.test(navigator.userAgent || ''));
   const treeCount = isMobile ? 90 : 150;
   for (let i = 0; i < treeCount; i++) {
@@ -1173,7 +1455,6 @@ function createTrees(buildings, ponds) {
     const y = randRange(40, WORLD.size - 40);
     if (nearBuilding(x, y, buildings, 18)) continue;
     if (nearPond(x, y, ponds, 10)) continue;
-    // 路边少一点
     if (Math.abs(x - WORLD.size / 2) < 30 || Math.abs(y - WORLD.size / 2) < 30) {
       if (Math.random() < 0.7) continue;
     }
@@ -1223,7 +1504,7 @@ function nearPond(x, y, ponds, pad) {
 function createLoot(buildings) {
   const loot = [];
   for (const b of buildings) {
-    const n = 2 + Math.floor(Math.random() * 2); // 建筑旁更多物资
+    const n = 2 + Math.floor(Math.random() * 2);
     for (let i = 0; i < n; i++) {
       const side = Math.floor(Math.random() * 4);
       let x, y;
@@ -1234,18 +1515,14 @@ function createLoot(buildings) {
       loot.push(makeLootItem(x, y));
     }
   }
-  // 野外
   for (let i = 0; i < 55; i++) {
     loot.push(makeLootItem(randRange(50, WORLD.size - 50), randRange(50, WORLD.size - 50)));
   }
-  // 出生点附近保底物资
   const cx = WORLD.size / 2;
   const cy = WORLD.size / 2;
-  // 出生点只有少量保底，不再白给套装
   loot.push(makeLootItem(cx + 55, cy + 30, 'weapon', 'pistol'));
   loot.push(makeLootItem(cx - 40, cy + 45, 'ammo', null, 20));
   if (Math.random() < 0.45) loot.push(makeLootItem(cx + 25, cy - 50, 'medkit', null, 1));
-  // 地图上固定刷新几把狙击（稀有）
   const sniperSpots = [
     [320, 360], [1680, 380], [350, 1620], [1650, 1580], [1000, 280], [1000, 1720],
   ];
@@ -1253,6 +1530,12 @@ function createLoot(buildings) {
     if (Math.random() < 0.72) {
       loot.push(makeLootItem(sniperSpots[i][0], sniperSpots[i][1], 'weapon', 'sniper'));
     }
+  }
+  for (let i = 0; i < loot.length; i++) {
+    const dummy = { x: loot[i].x, y: loot[i].y, r: 12 };
+    resolveCircleBuilding(dummy, buildings);
+    loot[i].x = dummy.x;
+    loot[i].y = dummy.y;
   }
   return loot;
 }
@@ -1304,24 +1587,82 @@ function makeLootItem(x, y, forceKind, forceWeapon, forceAmount) {
 }
 
 function resolveCircleBuilding(entity, buildings) {
-  for (const b of buildings) {
+  if (!entity || !buildings) return;
+  const r = entity.r || 14;
+  for (let pass = 0; pass < 3; pass++) {
+    let moved = false;
+    for (let i = 0; i < buildings.length; i++) {
+      const b = buildings[i];
+      const nearestX = Math.max(b.x, Math.min(entity.x, b.x + b.w));
+      const nearestY = Math.max(b.y, Math.min(entity.y, b.y + b.h));
+      const dx = entity.x - nearestX;
+      const dy = entity.y - nearestY;
+      const d = Math.hypot(dx, dy);
+      if (d < r) {
+        moved = true;
+        if (d < 1e-8) {
+          const left = entity.x - b.x;
+          const right = b.x + b.w - entity.x;
+          const top = entity.y - b.y;
+          const bottom = b.y + b.h - entity.y;
+          const m = Math.min(left, right, top, bottom);
+          if (m === left) entity.x = b.x - r - 0.5;
+          else if (m === right) entity.x = b.x + b.w + r + 0.5;
+          else if (m === top) entity.y = b.y - r - 0.5;
+          else entity.y = b.y + b.h + r + 0.5;
+        } else {
+          const push = (r - d) / d;
+          entity.x += dx * push;
+          entity.y += dy * push;
+        }
+      }
+    }
+    entity.x = Math.max(r, Math.min(WORLD.size - r, entity.x));
+    entity.y = Math.max(r, Math.min(WORLD.size - r, entity.y));
+    if (!moved) break;
+  }
+}
+
+function circleHitsBuilding(entity, buildings) {
+  if (!entity || !buildings) return false;
+  const r = entity.r || 14;
+  for (let i = 0; i < buildings.length; i++) {
+    const b = buildings[i];
     const nearestX = Math.max(b.x, Math.min(entity.x, b.x + b.w));
     const nearestY = Math.max(b.y, Math.min(entity.y, b.y + b.h));
-    const dx = entity.x - nearestX;
-    const dy = entity.y - nearestY;
-    const d = Math.hypot(dx, dy);
-    if (d < entity.r) {
-      if (d === 0) {
-        entity.x = b.x - entity.r - 1;
-      } else {
-        const push = (entity.r - d) / d;
-        entity.x += dx * push;
-        entity.y += dy * push;
+    if (Math.hypot(entity.x - nearestX, entity.y - nearestY) < r - 0.05) return true;
+  }
+  return false;
+}
+
+function resolveLivingOverlaps(entities) {
+  if (!entities) return;
+  for (let i = 0; i < entities.length; i++) {
+    const a = entities[i];
+    if (!a || !a.alive) continue;
+    for (let j = i + 1; j < entities.length; j++) {
+      const b = entities[j];
+      if (!b || !b.alive) continue;
+      let dx = a.x - b.x;
+      let dy = a.y - b.y;
+      let d = Math.hypot(dx, dy);
+      const minD = (a.r || 14) + (b.r || 14);
+      if (d < 1e-6) {
+        dx = 1;
+        dy = 0;
+        d = 1;
+      }
+      if (d < minD) {
+        const push = (minD - d) / 2;
+        const nx = dx / d;
+        const ny = dy / d;
+        a.x += nx * push;
+        a.y += ny * push;
+        b.x -= nx * push;
+        b.y -= ny * push;
       }
     }
   }
-  entity.x = Math.max(entity.r, Math.min(WORLD.size - entity.r, entity.x));
-  entity.y = Math.max(entity.r, Math.min(WORLD.size - entity.r, entity.y));
 }
 
 function lineHitsBuilding(x1, y1, x2, y2, buildings) {
@@ -1490,23 +1831,42 @@ function createPlayer(x, y) {
   };
 }
 
-function createBot(buildings, playerPos) {
+function isPlayerProtected(entity, game) {
+  if (!entity || !entity.isPlayer) return false;
+  if (entity.invuln > 0) return true;
+  const grace = BALANCE.botPlayerGrace || 0;
+  return !!(grace > 0 && game && game.time < grace);
+}
+
+function createBot(buildings, playerPos, others) {
   let x;
   let y;
   let tries = 0;
-  // 安全距离缩短，落地更容易遭遇
-  const safeDist = GAME_DIFFICULTY === 'hard' ? 180 : GAME_DIFFICULTY === 'normal' ? 220 : 260;
+  const safeDist = BALANCE.spawnMinPlayerDist != null
+    ? BALANCE.spawnMinPlayerDist
+    : (GAME_DIFFICULTY === 'hard' ? 180 : GAME_DIFFICULTY === 'normal' ? 220 : 560);
+  const botDist = BALANCE.spawnMinBotDist || 0;
+  const othersList = others || [];
   do {
     x = randRange(80, WORLD.size - 80);
     y = randRange(80, WORLD.size - 80);
     tries++;
   } while (
-    tries < 55 &&
+    tries < 90 &&
     (buildings.some(function (b) {
       return x > b.x - 20 && x < b.x + b.w + 20 && y > b.y - 20 && y < b.y + b.h + 20;
     }) ||
-      (playerPos && dist({ x: x, y: y }, playerPos) < safeDist))
+      (playerPos && dist({ x: x, y: y }, playerPos) < safeDist) ||
+      (botDist > 0 && othersList.some(function (o) {
+        return dist({ x: x, y: y }, o) < botDist;
+      })))
   );
+  if (typeof resolveCircleBuilding === 'function') {
+    const placed = { x: x, y: y, r: 14 };
+    resolveCircleBuilding(placed, buildings);
+    x = placed.x;
+    y = placed.y;
+  }
 
   const name = BOT_NAMES[nameIndex % BOT_NAMES.length];
   nameIndex++;
@@ -1610,7 +1970,6 @@ function equipWeapon(entity, weaponId) {
     return i > 0 && !wp;
   });
   if (slot === -1) {
-    // 已有同枪则补弹，否则替换当前槽
     const same = entity.weapons.findIndex(function (wp) {
       return wp && wp.id === weaponId;
     });
@@ -1641,7 +2000,6 @@ function applyDamage(entity, dmg, attacker) {
   }
   entity.hp -= remain;
   entity.lastHurt = 0.35;
-  // 仅交火时播受伤音，避免毒圈每帧刷屏
   if (entity.isPlayer && remain > 0 && attacker && typeof SFX !== 'undefined') SFX.hurt();
   if (attacker && attacker.isPlayer && remain > 0 && typeof SFX !== 'undefined') SFX.hit();
   if (entity.hp <= 0) {
@@ -1662,13 +2020,14 @@ function useMedkit(entity) {
   return true;
 }
 
-function moveEntity(entity, dx, dy, dt, buildings, sprint) {
+function moveEntity(entity, dx, dy, dt, buildings, sprint, speedFactor) {
   if (!entity.alive) return false;
   const len = Math.hypot(dx, dy);
   if (len > 0) {
     dx /= len;
     dy /= len;
-    const spd = entity.speed * (sprint ? entity.sprintMul : 1);
+    const analog = speedFactor == null ? 1 : clamp(speedFactor, 0, 1);
+    const spd = entity.speed * (sprint ? entity.sprintMul : 1) * analog;
     entity.x += dx * spd * dt;
     entity.y += dy * spd * dt;
     resolveCircleBuilding(entity, buildings);
@@ -1707,7 +2066,6 @@ function fireWeapon(entity, now, aimAngle, buildings, others, bullets, sparks) {
     else SFX.shoot(!w.isMelee && w.id === 'shotgun');
   }
 
-  // 枪口火花
   const mx = entity.x + Math.cos(aimAngle) * (entity.r + 18);
   const my = entity.y + Math.sin(aimAngle) * (entity.r + 18);
   sparks.push({
@@ -1720,13 +2078,11 @@ function fireWeapon(entity, now, aimAngle, buildings, others, bullets, sparks) {
   const pellets = w.pellets || 1;
   let lastResult = null;
 
-  // 散布：狙击开镜极准，腰射很散；开镜时再减一点
   let baseSpread = w.spread;
   if (scoped && w.scopeSpread != null) baseSpread = w.scopeSpread;
   else if (canWeaponScope(w) && !scoped) baseSpread = w.spread * 1.15;
 
   for (let i = 0; i < pellets; i++) {
-    // 人机散布减小，更会打中
     let extraSpread = entity.isPlayer ? 0 : 0.04;
     if (entity.isPlayer && scoped) extraSpread = 0;
     const spread = (Math.random() - 0.5) * (baseSpread + extraSpread) * 2;
@@ -1804,7 +2160,6 @@ function fireWeapon(entity, now, aimAngle, buildings, others, bullets, sparks) {
     }
   }
 
-  // 打空自动换弹
   if (!w.isMelee && entity.mag[w.id] <= 0 && entity.reserveAmmo > 0) {
     tryReload(entity, now);
   }
@@ -1836,19 +2191,29 @@ function updateBot(bot, dt, now, game) {
   for (let i = 0; i < enemies.length; i++) {
     const e = enemies[i];
     const d = dist(bot, e);
-    if (d < nearestDist) {
-      nearestDist = d;
-      nearestEnemy = e;
-    }
     if (e.isPlayer) {
       playerEnemy = e;
       playerDist = d;
     }
+    if (isPlayerProtected(e, game)) continue;
+    if (d < nearestDist) {
+      nearestDist = d;
+      nearestEnemy = e;
+    }
   }
 
+  if (bot.target && isPlayerProtected(bot.target, game)) {
+    bot.target = null;
+    if (bot.state === 'hunt' || bot.state === 'fight') {
+      bot.state = 'loot';
+      bot.stateTimer = 1.2;
+    }
+  }
+
+  const playerHuntable = playerEnemy && !isPlayerProtected(playerEnemy, game);
   const huntMul = bot.aggression || 0.7;
   if (
-    playerEnemy &&
+    playerHuntable &&
     playerDist < 520 * huntMul + (BALANCE.botEngageBonus || 80) &&
     bot.state !== 'zone' &&
     Math.random() < (BALANCE.botHuntChance || 0.5) * 0.08
@@ -1889,7 +2254,9 @@ function updateBot(bot, dt, now, game) {
   }
 
   if (bot.state === 'hunt') {
-    const prey = (bot.target && bot.target.alive) ? bot.target : (playerEnemy || nearestEnemy);
+    const prey = (bot.target && bot.target.alive && !isPlayerProtected(bot.target, game))
+      ? bot.target
+      : (playerHuntable ? playerEnemy : nearestEnemy);
     if (!prey) {
       bot.state = 'loot';
       bot.stateTimer = 1;
@@ -1965,7 +2332,7 @@ function updateBot(bot, dt, now, game) {
         bot.target = best;
         bot.state = 'loot';
         bot.stateTimer = 4;
-      } else if (playerEnemy && Math.random() < (BALANCE.botHuntChance || 0.5)) {
+      } else if (playerHuntable && Math.random() < (BALANCE.botHuntChance || 0.5)) {
         bot.state = 'hunt';
         bot.target = playerEnemy;
         bot.stateTimer = 4;
@@ -2004,6 +2371,7 @@ function updateBot(bot, dt, now, game) {
 }
 
 function maybeBotShoot(bot, now, game) {
+  if (bot.target && isPlayerProtected(bot.target, game)) return;
   const w = getActiveWeapon(bot);
   ensureMag(bot, w);
   if (!w.isMelee && bot.mag[w.id] <= 0) {
@@ -2038,7 +2406,6 @@ function pickupLoot(entity, item, silent) {
   return true;
 }
 
-/** 走过自动捡弹药/医疗/护甲（武器仍需 F 或靠近手动） */
 function autoPickupNear(entity, lootList) {
   if (!entity.alive) return;
   for (let i = 0; i < lootList.length; i++) {
@@ -2096,10 +2463,13 @@ class Game {
     this.loot = world.loot;
     this.zone = new Zone();
     this.player = createPlayer(WORLD.size / 2 + randOffset(), WORLD.size / 2 + randOffset());
+    if (typeof resolveCircleBuilding === 'function') {
+      resolveCircleBuilding(this.player, this.buildings);
+    }
     this.bots = [];
     const ppos = { x: this.player.x, y: this.player.y };
     for (let i = 0; i < WORLD.botCount; i++) {
-      this.bots.push(createBot(this.buildings, ppos));
+      this.bots.push(createBot(this.buildings, ppos, this.bots));
     }
     this.bullets = [];
     this.sparks = [];
@@ -2119,7 +2489,10 @@ class Game {
     this.shake = 0;
     this.ambientT = 0;
     this.hitFlash = 0;
+    this.hitMarker = 0;
+    this.killMarker = 0;
     this.zoneArrow = { active: false, ang: 0, dist: 0 };
+    this.mobileMove = { x: 0, y: 0, sprint: false };
     this.viewZoom = 1; // 当前镜头倍率（平滑插值）
     this.targetZoom = 1;
     this.wasScoping = false;
@@ -2152,6 +2525,8 @@ class Game {
     this.now = this.time * 1000;
     this.ambientT += dt;
     if (this.hitFlash > 0) this.hitFlash -= dt;
+    if (this.hitMarker > 0) this.hitMarker -= dt;
+    if (this.killMarker > 0) this.killMarker -= dt;
 
     const p = this.player;
     if (p.invuln > 0) p.invuln -= dt;
@@ -2179,17 +2554,30 @@ class Game {
 
       let dx = 0;
       let dy = 0;
+      let keyboardMove = false;
       if (this.keys.has('KeyW') || this.keys.has('ArrowUp')) dy -= 1;
       if (this.keys.has('KeyS') || this.keys.has('ArrowDown')) dy += 1;
       if (this.keys.has('KeyA') || this.keys.has('ArrowLeft')) dx -= 1;
       if (this.keys.has('KeyD') || this.keys.has('ArrowRight')) dx += 1;
+      keyboardMove = dx !== 0 || dy !== 0;
+      if (this.mobileMove) {
+        dx += this.mobileMove.x || 0;
+        dy += this.mobileMove.y || 0;
+      }
+      const moveStrength = keyboardMove
+        ? 1
+        : clamp(Math.hypot(
+          this.mobileMove ? this.mobileMove.x || 0 : 0,
+          this.mobileMove ? this.mobileMove.y || 0 : 0
+        ), 0, 1);
       // 开镜时移速下降，且不能冲刺
-      let sprint = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight');
+      let sprint = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') ||
+        !!(this.mobileMove && this.mobileMove.sprint);
       if (p.scoping) sprint = false;
       const speedMul = p.scoping ? (wpn.scopeMoveMul || 0.55) : 1;
       const oldSpeed = p.speed;
       p.speed = oldSpeed * speedMul;
-      const moved = moveEntity(p, dx, dy, dt, this.buildings, sprint);
+      const moved = moveEntity(p, dx, dy, dt, this.buildings, sprint, moveStrength);
       p.speed = oldSpeed;
 
       if (moved) {
@@ -2267,7 +2655,11 @@ class Game {
           // 狙击后坐力更大
           const kick = getActiveWeapon(p).id === 'sniper' ? 5 : 1.8;
           this.shake = Math.min(10, this.shake + kick);
-          if (result.killed) this.addKillFeed(p.name, result.hit.name);
+          this.hitMarker = 0.14;
+          if (result.killed) {
+            this.killMarker = 0.3;
+            this.addKillFeed(p.name, result.hit.name);
+          }
         }
       }
 
@@ -2280,6 +2672,14 @@ class Game {
 
     for (let i = 0; i < this.bots.length; i++) {
       updateBot(this.bots[i], dt, this.now, this);
+    }
+
+    if (typeof resolveLivingOverlaps === 'function') {
+      const living = this.aliveEntities();
+      resolveLivingOverlaps(living);
+      for (let i = 0; i < living.length; i++) {
+        resolveCircleBuilding(living[i], this.buildings);
+      }
     }
 
     this.zone.update(dt);
@@ -2522,10 +2922,13 @@ class Game {
       this.drawZoneArrow(ctx, w, h);
     }
 
-    // 开镜提示
+    // 开镜提示（触屏已有右侧按钮，窄屏底栏会挡住这段字）
     if (this.player.alive) {
+      const compactHud = typeof window !== 'undefined' && window.innerWidth < 640;
+      const touchUi = typeof document !== 'undefined' &&
+        document.documentElement.classList.contains('touch-ui');
       const wpn = getActiveWeapon(this.player);
-      if (canWeaponScope(wpn) && !this.player.scoping) {
+      if (canWeaponScope(wpn) && !this.player.scoping && !touchUi && !compactHud) {
         ctx.fillStyle = 'rgba(192,132,252,0.75)';
         ctx.font = '12px Segoe UI, Microsoft YaHei, sans-serif';
         ctx.textAlign = 'center';
@@ -3079,6 +3482,8 @@ class Game {
       rank: this.rank,
       result: this.result,
       hitFlash: this.hitFlash,
+      hitMarker: this.hitMarker,
+      killMarker: this.killMarker,
     };
   }
 }
@@ -3086,6 +3491,416 @@ class Game {
 function randOffset() {
   return (Math.random() - 0.5) * 100;
 }
+
+
+/** Spatial index + particle compact — same hits as a full building scan. */
+
+var BUILDING_CELL = 160;
+
+function buildingCellKey(cx, cy) {
+  return cx + ':' + cy;
+}
+
+function attachBuildingGrid(buildings) {
+  var cell = BUILDING_CELL;
+  var cells = {};
+  for (var i = 0; i < buildings.length; i++) {
+    var b = buildings[i];
+    var x0 = Math.floor(b.x / cell);
+    var y0 = Math.floor(b.y / cell);
+    var x1 = Math.floor((b.x + b.w) / cell);
+    var y1 = Math.floor((b.y + b.h) / cell);
+    for (var cx = x0; cx <= x1; cx++) {
+      for (var cy = y0; cy <= y1; cy++) {
+        var k = buildingCellKey(cx, cy);
+        var bucket = cells[k];
+        if (!bucket) {
+          bucket = [];
+          cells[k] = bucket;
+        }
+        bucket.push(b);
+      }
+    }
+  }
+  buildings._grid = { cell: cell, cells: cells };
+  return buildings;
+}
+
+function queryBuildingsRect(buildings, minX, minY, maxX, maxY) {
+  var grid = buildings && buildings._grid;
+  if (!grid) return buildings;
+  var cell = grid.cell;
+  var x0 = Math.floor(minX / cell);
+  var y0 = Math.floor(minY / cell);
+  var x1 = Math.floor(maxX / cell);
+  var y1 = Math.floor(maxY / cell);
+  var out = [];
+  var seen = new Set();
+  for (var cx = x0; cx <= x1; cx++) {
+    for (var cy = y0; cy <= y1; cy++) {
+      var bucket = grid.cells[buildingCellKey(cx, cy)];
+      if (!bucket) continue;
+      for (var i = 0; i < bucket.length; i++) {
+        var b = bucket[i];
+        if (seen.has(b)) continue;
+        seen.add(b);
+        out.push(b);
+      }
+    }
+  }
+  return out;
+}
+
+function buildingOverlapsPoint(buildings, x, y, pad) {
+  var list = queryBuildingsRect(buildings, x - pad, y - pad, x + pad, y + pad);
+  for (var i = 0; i < list.length; i++) {
+    var b = list[i];
+    if (x > b.x - pad && x < b.x + b.w + pad && y > b.y - pad && y < b.y + b.h + pad) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function compactByLife(arr, dt, moveDust) {
+  var w = 0;
+  for (var i = 0; i < arr.length; i++) {
+    var item = arr[i];
+    item.life -= dt;
+    if (moveDust) {
+      item.x += item.vx * dt;
+      item.y += item.vy * dt;
+    }
+    if (item.life > 0) arr[w++] = item;
+  }
+  arr.length = w;
+}
+
+if (typeof createWorld === 'function') {
+  var _createWorld = createWorld;
+  createWorld = function () {
+    var world = _createWorld();
+    attachBuildingGrid(world.buildings);
+    return world;
+  };
+}
+
+if (typeof lineHitsBuilding === 'function') {
+  var _lineHitsBuilding = lineHitsBuilding;
+  lineHitsBuilding = function (x1, y1, x2, y2, buildings) {
+    if (!buildings || !buildings._grid) {
+      return _lineHitsBuilding(x1, y1, x2, y2, buildings);
+    }
+    var list = queryBuildingsRect(
+      buildings,
+      Math.min(x1, x2) - 1,
+      Math.min(y1, y2) - 1,
+      Math.max(x1, x2) + 1,
+      Math.max(y1, y2) + 1
+    );
+    for (var i = 0; i < list.length; i++) {
+      var b = list[i];
+      if (segmentRect(x1, y1, x2, y2, b.x, b.y, b.w, b.h)) return true;
+    }
+    return false;
+  };
+}
+
+if (typeof Game === 'function') {
+  Game.prototype.aliveCount = function () {
+    var n = this.player.alive ? 1 : 0;
+    for (var i = 0; i < this.bots.length; i++) {
+      if (this.bots[i].alive) n++;
+    }
+    return n;
+  };
+}
+
+
+/** Spawn distances are enforced by entities.js createBot + opening_grace.js wrapper.
+ *  Recreating bots after Game.reset double-spawned (origReset already fills this.bots).
+ *  This file stays in the loader as a no-op so index.html script order is unchanged. */
+(function patchBotSpawnSpacing() {
+  // no-op
+})();
+
+
+/** 休闲开局：跳过 origUpdateBot 的 hunt/fight，人机只搜刮/游荡（标准/困难不改）。 */
+(function openingGracePatch() {
+  var _ogGame = null;
+
+  function matchTime() {
+    return _ogGame && typeof _ogGame.time === 'number' ? _ogGame.time : 0;
+  }
+
+  function playerEngageCap() {
+    return (BALANCE && BALANCE.botPlayerEngageCap) || 0;
+  }
+
+  function openWindow() {
+    return (BALANCE && BALANCE.botOpenWindow) || 0;
+  }
+
+  function inOpenWindow() {
+    var w = openWindow();
+    return w > 0 && matchTime() < w;
+  }
+
+  function isEasy() {
+    return typeof GAME_DIFFICULTY !== 'undefined' && GAME_DIFFICULTY === 'easy';
+  }
+
+  function botMayHarmPlayer(bot, player) {
+    if (!bot || !player || !player.isPlayer) return true;
+    if (typeof isPlayerProtected === 'function' && isPlayerProtected(player, _ogGame)) return false;
+    var cap = playerEngageCap();
+    if (cap > 0 && dist(bot, player) > cap) return false;
+    return true;
+  }
+
+  function isCombatTarget(t) {
+    return !!(t && t.alive && t.taken == null);
+  }
+
+  function preferLoot(bot) {
+    if (isCombatTarget(bot.target)) bot.target = null;
+    if (bot.state === 'hunt' || bot.state === 'fight') {
+      bot.state = Math.random() < 0.6 ? 'loot' : 'wander';
+      bot.stateTimer = randRange(1.2, 2.6);
+    }
+  }
+
+  function keepAwayR() {
+    return Math.max(playerEngageCap() + 90, 520);
+  }
+
+  function steerAwayFromPlayer(bot, player, dx, dy) {
+    if (!player || !player.alive) return { dx: dx, dy: dy };
+    var d = dist(bot, player);
+    var r = keepAwayR();
+    if (d >= r || d < 1) return { dx: dx, dy: dy };
+    var push = (r - d) / r;
+    return {
+      dx: dx + (bot.x - player.x) * push * 2.4,
+      dy: dy + (bot.y - player.y) * push * 2.4
+    };
+  }
+
+  /** Opening easy bots: loot/wander only. Never hunt, fight, or close on the player. */
+  function easyPeacefulStep(bot, dt, now, game) {
+    if (!bot || !bot.alive) return;
+    bot.stateTimer -= dt;
+    if (bot.invuln > 0) bot.invuln -= dt;
+    if (bot.lastHurt > 0) bot.lastHurt -= dt;
+    if (bot.reloading && now >= bot.reloadEnd && typeof finishReload === 'function') finishReload(bot);
+    if (bot.hp < 45 && bot.medkits > 0 && Math.random() < 0.04 && typeof useMedkit === 'function') useMedkit(bot);
+
+    if (bot.state === 'hunt' || bot.state === 'fight') {
+      bot.state = Math.random() < 0.65 ? 'loot' : 'wander';
+      bot.stateTimer = randRange(1.2, 2.8);
+    }
+    if (bot.target && (bot.target.isPlayer || bot.target.alive)) bot.target = null;
+
+    var buildings = game.buildings;
+    var player = game.player;
+    var rKeep = keepAwayR();
+
+    if (game.zone && typeof game.zone.isOutside === 'function' && game.zone.isOutside(bot)) {
+      bot.state = 'zone';
+      bot.target = null;
+      var angZ = angleTo(bot, { x: game.zone.cx, y: game.zone.cy });
+      var stZ = steerAwayFromPlayer(bot, player, Math.cos(angZ), Math.sin(angZ));
+      moveEntity(bot, stZ.dx, stZ.dy, dt, buildings, true);
+      bot.angle = angZ;
+      if (!game.zone.isOutside(bot)) {
+        bot.state = 'loot';
+        bot.stateTimer = 1.2;
+      }
+      return;
+    }
+
+    if (bot.stateTimer <= 0) {
+      var best = null;
+      var bestD = 380;
+      if (game.loot) {
+        for (var i = 0; i < game.loot.length; i++) {
+          var item = game.loot[i];
+          if (!item || item.taken) continue;
+          if (player && player.alive && dist(item, player) < rKeep) continue;
+          var prefer = item.kind === 'weapon' ? 0.65 : 1;
+          var dItem = dist(bot, item) * prefer;
+          if (dItem < bestD) {
+            bestD = dItem;
+            best = item;
+          }
+        }
+      }
+      if (best) {
+        bot.target = best;
+        bot.state = 'loot';
+        bot.stateTimer = 4;
+      } else {
+        bot.wanderAngle = (bot.wanderAngle || 0) + randRange(-0.7, 0.7);
+        bot.state = 'wander';
+        bot.stateTimer = randRange(1.2, 2.8);
+        bot.target = null;
+      }
+    }
+
+    if (bot.state === 'loot' && bot.target && bot.target.taken === false) {
+      var ang = angleTo(bot, bot.target);
+      var dLoot = dist(bot, bot.target);
+      bot.angle = ang;
+      var tooClose = player && player.alive && dist(bot, player) < rKeep * 0.85;
+      if (tooClose) {
+        bot.target = null;
+        bot.state = 'wander';
+        bot.wanderAngle = angleTo(player, bot) + randRange(-0.4, 0.4);
+        bot.stateTimer = randRange(1.0, 2.0);
+        var stF = steerAwayFromPlayer(bot, player, Math.cos(bot.wanderAngle), Math.sin(bot.wanderAngle));
+        moveEntity(bot, stF.dx, stF.dy, dt, buildings, true);
+      } else {
+        var stL = steerAwayFromPlayer(bot, player, Math.cos(ang), Math.sin(ang));
+        moveEntity(bot, stL.dx, stL.dy, dt, buildings, dLoot > 90);
+        if (dLoot < 28 && typeof pickupLoot === 'function') {
+          pickupLoot(bot, bot.target, true);
+          bot.target = null;
+          bot.stateTimer = 0.2;
+          bot.state = 'wander';
+        }
+      }
+    } else {
+      if (bot.state === 'loot' && (!bot.target || bot.target.taken)) bot.stateTimer = 0;
+      var wa = bot.wanderAngle || 0;
+      var stW = steerAwayFromPlayer(bot, player, Math.cos(wa), Math.sin(wa));
+      moveEntity(bot, stW.dx, stW.dy, dt, buildings, Math.random() < 0.3);
+      bot.angle = Math.atan2(stW.dy, stW.dx);
+      bot.state = bot.state === 'zone' ? 'zone' : 'wander';
+      if (typeof WORLD !== 'undefined' && (bot.x < 40 || bot.x > WORLD.size - 40 || bot.y < 40 || bot.y > WORLD.size - 40)) {
+        bot.wanderAngle = (bot.wanderAngle || 0) + Math.PI + randRange(-0.5, 0.5);
+      }
+    }
+  }
+
+  function shouldSkipOrigHunt(bot, game) {
+    if (!isEasy()) return false;
+    if (inOpenWindow()) return true;
+    var p = game && game.player;
+    if (p && p.alive && p.isPlayer && !botMayHarmPlayer(bot, p)) {
+      if (bot.target && bot.target.isPlayer) return true;
+      if (bot.state === 'hunt' || bot.state === 'fight') return true;
+    }
+    return false;
+  }
+
+  if (typeof applyDamage === 'function') {
+    var origApplyDamage = applyDamage;
+    applyDamage = function (entity, dmg, attacker) {
+      if (inOpenWindow() && attacker && !attacker.isPlayer && entity && !entity.isPlayer) return false;
+      if (entity && entity.isPlayer && attacker && !attacker.isPlayer) {
+        if (!botMayHarmPlayer(attacker, entity)) return false;
+      }
+      return origApplyDamage(entity, dmg, attacker);
+    };
+  }
+
+  if (typeof fireWeapon === 'function') {
+    var origFireWeapon = fireWeapon;
+    fireWeapon = function (entity, now, aimAngle, buildings, others, bullets, sparks) {
+      if (entity && !entity.isPlayer) {
+        if (inOpenWindow()) others = [];
+        else if (others && others.length) {
+          others = others.filter(function (o) {
+            if (!o || !o.isPlayer) return true;
+            return botMayHarmPlayer(entity, o);
+          });
+        }
+      }
+      return origFireWeapon(entity, now, aimAngle, buildings, others, bullets, sparks);
+    };
+  }
+
+  if (typeof maybeBotShoot === 'function') {
+    var origMaybeBotShoot = maybeBotShoot;
+    maybeBotShoot = function (bot, now, game) {
+      if (game) _ogGame = game;
+      if (inOpenWindow()) return;
+      if (bot && bot.target && bot.target.isPlayer && !botMayHarmPlayer(bot, bot.target)) return;
+      return origMaybeBotShoot(bot, now, game);
+    };
+  }
+
+  if (typeof createBot === 'function') {
+    var origCreateBot = createBot;
+    createBot = function (buildings, playerPos, others) {
+      var minP = (BALANCE && BALANCE.spawnMinPlayerDist) || 0;
+      var minB = (BALANCE && BALANCE.spawnMinBotDist) || 0;
+      var startIdx = typeof nameIndex === 'number' ? nameIndex : 0;
+      var best = null;
+      var bestScore = -1;
+      var attempts = isEasy() ? 10 : 1;
+      for (var k = 0; k < attempts; k++) {
+        if (typeof nameIndex === 'number') nameIndex = startIdx;
+        var bot = origCreateBot(buildings, playerPos, others);
+        var score = playerPos ? dist(bot, playerPos) : 0;
+        var ok = true;
+        if (playerPos && minP && score < minP) ok = false;
+        if (minB && others && others.some(function (o) { return dist(bot, o) < minB; })) ok = false;
+        if (ok) {
+          best = bot;
+          break;
+        }
+        if (score > bestScore) {
+          bestScore = score;
+          best = bot;
+        }
+      }
+      if (typeof nameIndex === 'number') nameIndex = startIdx + 1;
+      if (!best) best = origCreateBot(buildings, playerPos, others);
+      if (isEasy() && best) {
+        best.state = Math.random() < 0.7 ? 'loot' : 'wander';
+        best.target = null;
+        best.stateTimer = randRange(1.8, 4.2);
+        var w = typeof getActiveWeapon === 'function' ? getActiveWeapon(best) : null;
+        if (w && w.id === 'sniper' && typeof cloneWeapon === 'function' && WEAPONS && WEAPONS.rifle) {
+          var rifle = cloneWeapon(WEAPONS.rifle);
+          best.weapons[0] = rifle;
+          best.weaponIndex = 0;
+          best.mag[rifle.id] = rifle.magSize;
+        }
+      }
+      return best;
+    };
+  }
+
+  if (typeof updateBot === 'function') {
+    var origUpdateBot = updateBot;
+    updateBot = function (bot, dt, now, game) {
+      if (game) _ogGame = game;
+      if (!bot || !bot.alive) return origUpdateBot(bot, dt, now, game);
+
+      if (shouldSkipOrigHunt(bot, game)) {
+        easyPeacefulStep(bot, dt, now, game);
+        return;
+      }
+
+      origUpdateBot(bot, dt, now, game);
+
+      if (!bot.alive) return;
+      if (bot.target && bot.target.isPlayer && !botMayHarmPlayer(bot, bot.target)) {
+        preferLoot(bot);
+      }
+    };
+  }
+
+  if (typeof Game !== 'undefined' && Game.prototype && Game.prototype.update) {
+    var origUpdate = Game.prototype.update;
+    Game.prototype.update = function () {
+      _ogGame = this;
+      return origUpdate.apply(this, arguments);
+    };
+  }
+})();
 
 
 const $ = function (id) { return document.getElementById(id); };
@@ -3105,6 +3920,10 @@ let raf = 0;
 let last = 0;
 let playing = false;
 let selectedDiff = 'normal';
+let nextHudAt = 0;
+let nextMinimapAt = 0;
+let matchLock = false;
+const hudCache = {};
 
 const STORAGE_KEY = 'br_lite_v1';
 
@@ -3138,7 +3957,6 @@ function resize() {
   canvas.style.width = window.innerWidth + 'px';
   canvas.style.height = window.innerHeight + 'px';
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  // 小地图分辨率
   if (minimap) {
     const s = window.innerWidth < 640 ? 110 : 160;
     minimap.width = s;
@@ -3173,6 +3991,8 @@ function updateCrosshair() {
   crosshair.style.display = '';
   crosshair.style.left = pointer.x + 'px';
   crosshair.style.top = pointer.y + 'px';
+  crosshair.classList.toggle('hit', !!(game && game.hitMarker > 0 && game.killMarker <= 0));
+  crosshair.classList.toggle('kill', !!(game && game.killMarker > 0));
 }
 
 function syncMouseToGame() {
@@ -3207,7 +4027,33 @@ function setDifficulty(level) {
   }
   const label = (DIFFICULTY_PRESETS[level] || {}).label || level;
   const tip = $('menu-diff-tip');
-  if (tip) tip.textContent = '当前难度：' + label + ' · ' + WORLD.botCount + ' 人机';
+  if (tip) tip.textContent = '当前难度：' + label + ' · ' + rosterLabel(WORLD.botCount);
+}
+
+function requestMatch() {
+  if (matchLock) return;
+  if (playing && game && !game.ended) return;
+  matchLock = true;
+  applyDifficulty(selectedDiff);
+  const overlay = $('match-overlay');
+  const text = $('match-overlay-text');
+  const tip = $('match-overlay-tip');
+  const preset = DIFFICULTY_PRESETS[selectedDiff] || {};
+  if (text) text.textContent = '正在匹配…';
+  if (tip) tip.textContent = (preset.label || selectedDiff) + ' · ' + rosterLabel(WORLD.botCount);
+  hide(menu);
+  hide(resultScreen);
+  hide(pauseScreen);
+  if (overlay) overlay.classList.remove('hidden');
+  const startBtn = $('btn-start');
+  const againBtn = $('btn-again');
+  if (startBtn) startBtn.blur();
+  if (againBtn) againBtn.blur();
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () {
+      startGame();
+    });
+  });
 }
 
 function startGame() {
@@ -3215,9 +4061,11 @@ function startGame() {
     if (typeof SFX !== 'undefined') SFX.unlock();
     applyDifficulty(selectedDiff);
     game = new Game();
+    if (typeof window !== 'undefined') window.game = game;
     hide(menu);
     hide(resultScreen);
     hide(pauseScreen);
+    hide($('match-overlay'));
     show(hud);
     if (hud) hud.classList.add('playing');
     playing = true;
@@ -3225,36 +4073,55 @@ function startGame() {
     pointer.y = window.innerHeight / 2;
     pointer.down = false;
     pointer.right = false;
+    nextHudAt = 0;
+    nextMinimapAt = 0;
+    for (const k in hudCache) delete hudCache[k];
+    resetTouchControls();
+    updateHud();
     updateCrosshair();
     syncMouseToGame();
     try { window.focus(); } catch (e) {}
     last = performance.now();
     cancelAnimationFrame(raf);
+    matchLock = false;
     loop(last);
 
     var hint = $('move-hint');
     if (hint) {
+      hint.textContent = isTouchMode()
+        ? '左摇杆移动 · 右摇杆瞄准射击 · 右侧按钮操作'
+        : 'WASD 移动 · 右键/C 开镜(狙击) · F 拾枪';
       hint.classList.remove('hidden', 'fade');
       setTimeout(function () { hint.classList.add('fade'); }, 5500);
       setTimeout(function () { hint.classList.add('hidden'); }, 6200);
     }
   } catch (err) {
     console.error(err);
+    playing = false;
+    game = null;
+    matchLock = false;
+    hide(hud);
+    hide($('match-overlay'));
+    show(menu);
     alert('启动失败: ' + (err && err.message ? err.message : err));
   }
 }
 
 function backToMenu() {
   playing = false;
+  matchLock = false;
   cancelAnimationFrame(raf);
   hide(hud);
   hide(pauseScreen);
   hide(resultScreen);
+  hide($('match-overlay'));
   show(menu);
   if (hud) hud.classList.remove('playing');
   pointer.down = false;
   pointer.right = false;
+  resetTouchControls();
   game = null;
+  if (typeof window !== 'undefined') window.game = null;
   refreshBestScoreUI();
 }
 
@@ -3264,8 +4131,10 @@ function togglePause() {
   if (game.paused) {
     pointer.down = false;
     pointer.right = false;
+    resetTouchControls();
     show(pauseScreen);
   } else {
+    last = performance.now();
     hide(pauseScreen);
   }
 }
@@ -3285,7 +4154,6 @@ function showResult() {
   $('stat-time').textContent = s.time;
   show(resultScreen);
 
-  // 记录成绩
   const st = loadStore();
   const best = Math.max(st.bestKills || 0, s.kills || 0);
   const wins = (st.wins || 0) + (win ? 1 : 0);
@@ -3295,31 +4163,37 @@ function showResult() {
 function updateHud() {
   if (!game) return;
   const s = game.getHudState();
-  $('alive-count').textContent = '存活 ' + s.alive;
-  $('zone-info').textContent = s.zone;
-  $('kill-count').textContent = '击杀 ' + s.kills;
-  $('hp-text').textContent = s.hp + (s.maxHp ? '/' + s.maxHp : '');
-  $('armor-text').textContent = String(s.armor);
+  setHudText('alive', 'alive-count', '存活 ' + s.alive + '/' + (WORLD.botCount + 1));
+  setHudText('zone', 'zone-info', s.zone);
+  setHudText('kills', 'kill-count', '击杀 ' + s.kills);
+  setHudText('hpText', 'hp-text', s.hp + (s.maxHp ? '/' + s.maxHp : ''));
+  setHudText('armorText', 'armor-text', String(s.armor));
   const hpPct = s.maxHp ? Math.max(0, Math.min(100, (s.hp / s.maxHp) * 100)) : s.hp;
-  $('hp-bar').style.width = hpPct + '%';
-  $('armor-bar').style.width = Math.max(0, Math.min(100, s.armor)) + '%';
-  $('weapon-name').textContent = s.weaponName;
-  $('ammo-text').textContent = s.ammo;
-  $('medkit-text').textContent = '医疗包 ×' + s.medkits + ' (Q/E)';
+  setHudWidth('hpWidth', 'hp-bar', hpPct);
+  setHudWidth('armorWidth', 'armor-bar', Math.max(0, Math.min(100, s.armor)));
+  setHudText('weapon', 'weapon-name', s.weaponName);
+  setHudText('ammo', 'ammo-text', s.ammo);
+  setHudText('medkits', 'medkit-text', '医疗包 ×' + s.medkits + ' (Q/E)');
 
   const slots = $('weapon-slots');
-  slots.innerHTML = s.weapons.map(function (w) {
-    return (
-      '<div class="slot ' +
-      (w.active ? 'active' : '') +
-      (w.empty ? ' empty' : '') +
-      '"><div class="key">' +
-      w.key +
-      '</div><div>' +
-      w.name +
-      '</div></div>'
-    );
-  }).join('');
+  const slotsKey = s.weapons.map(function (w) {
+    return w.key + ':' + w.name + ':' + (w.active ? 1 : 0) + ':' + (w.empty ? 1 : 0);
+  }).join('|');
+  if (hudCache.slots !== slotsKey) {
+    hudCache.slots = slotsKey;
+    slots.innerHTML = s.weapons.map(function (w, i) {
+      return (
+        '<div class="slot ' +
+        (w.active ? 'active' : '') +
+        (w.empty ? ' empty' : '') +
+        '" data-slot="' + i + '"><div class="key">' +
+        w.key +
+        '</div><div>' +
+        w.name +
+        '</div></div>'
+      );
+    }).join('');
+  }
 
   const hint = $('pickup-hint');
   if (s.nearLoot) {
@@ -3336,16 +4210,51 @@ function updateHud() {
   if (s.inZoneDamage) warn.classList.remove('hidden');
   else warn.classList.add('hidden');
 
-  $('kill-feed').innerHTML = game.killFeed
-    .map(function (k) {
-      return '<div class="kill-item">' + k.text + '</div>';
-    })
-    .join('');
+  const feedKey = game.killFeed.map(function (k) { return k.text; }).join('|');
+  if (hudCache.feed !== feedKey) {
+    hudCache.feed = feedKey;
+    $('kill-feed').innerHTML = game.killFeed
+      .map(function (k) {
+        return '<div class="kill-item">' + k.text + '</div>';
+      })
+      .join('');
+  }
+
+  const scopeBtn = $('touch-scope');
+  if (scopeBtn) {
+    scopeBtn.classList.toggle('unavailable', !s.canScope);
+    if (!s.canScope && pointer.right) {
+      pointer.right = false;
+      scopeBtn.classList.remove('active');
+    }
+  }
+}
+
+function setHudText(cacheKey, id, value) {
+  if (hudCache[cacheKey] === value) return;
+  hudCache[cacheKey] = value;
+  const el = $(id);
+  if (el) el.textContent = value;
+}
+
+function setHudWidth(cacheKey, id, value) {
+  const rounded = Math.round(value * 10) / 10;
+  if (hudCache[cacheKey] === rounded) return;
+  hudCache[cacheKey] = rounded;
+  const el = $(id);
+  if (el) el.style.width = rounded + '%';
 }
 
 function loop(ts) {
+  if (!game || !playing) {
+    raf = 0;
+    return;
+  }
   raf = requestAnimationFrame(loop);
-  if (!game || !playing) return;
+  if (game.paused) {
+    last = ts;
+    return;
+  }
 
   const dt = Math.min(0.05, (ts - last) / 1000);
   last = ts;
@@ -3354,15 +4263,24 @@ function loop(ts) {
   game.update(dt);
 
   game.draw(ctx, { width: window.innerWidth, height: window.innerHeight });
-  const ms = minimap ? minimap.width : 160;
-  game.drawMinimap(mctx, ms);
-  updateHud();
+  if (ts >= nextMinimapAt) {
+    const ms = minimap ? minimap.width : 160;
+    game.drawMinimap(mctx, ms);
+    nextMinimapAt = ts + 100;
+  }
+  if (ts >= nextHudAt) {
+    updateHud();
+    nextHudAt = ts + 50;
+  }
   updateCrosshair();
 
   if (game.ended) {
     playing = false;
+    cancelAnimationFrame(raf);
+    raf = 0;
     pointer.down = false;
     pointer.right = false;
+    resetTouchControls();
     setTimeout(showResult, 700);
   }
 }
@@ -3385,7 +4303,6 @@ function copyShareLink() {
   } else {
     prompt('复制此链接分享：', url);
   }
-  // 可选原生分享
   if (navigator.share) {
     navigator.share({ title: '大逃杀轻量版', text: '网页吃鸡，点开即玩', url: url }).catch(function () {});
   }
@@ -3404,13 +4321,13 @@ function toggleFullscreen() {
   }
 }
 
-// 绑定
-bind('btn-start', 'click', startGame);
-bind('btn-again', 'click', startGame);
+bind('btn-start', 'click', requestMatch);
+bind('btn-again', 'click', requestMatch);
 bind('btn-menu', 'click', backToMenu);
 bind('btn-resume', 'click', function () {
   if (game) {
     game.paused = false;
+    last = performance.now();
     hide(pauseScreen);
   }
 });
@@ -3428,7 +4345,6 @@ if (muteBtn) {
   });
 }
 
-// 难度按钮
 var diffBtns = document.querySelectorAll('.diff-btn');
 for (let i = 0; i < diffBtns.length; i++) {
   diffBtns[i].addEventListener('click', function () {
@@ -3436,7 +4352,10 @@ for (let i = 0; i < diffBtns.length; i++) {
   });
 }
 
-window.addEventListener('resize', resize);
+window.addEventListener('resize', function () {
+  syncInputModeClass();
+  resize();
+});
 
 window.addEventListener('mousemove', function (e) {
   pointer.x = e.clientX;
@@ -3462,18 +4381,26 @@ window.addEventListener('mousedown', function (e) {
   syncMouseToGame();
 });
 
-window.addEventListener('mouseup', function (e) {
-  if (e.button === 0) {
+function releasePointerButton(button) {
+  if (button === 0) {
     pointer.down = false;
     if (game) game.mouse.down = false;
   }
-  if (e.button === 2) {
+  if (button === 2) {
     pointer.right = false;
     if (game) game.mouse.right = false;
   }
+}
+
+window.addEventListener('mouseup', function (e) {
+  releasePointerButton(e.button);
 });
 
-window.addEventListener('blur', function () {
+window.addEventListener('pointerup', function (e) {
+  releasePointerButton(e.button);
+});
+
+window.addEventListener('pointercancel', function () {
   pointer.down = false;
   pointer.right = false;
   if (game) {
@@ -3482,32 +4409,183 @@ window.addEventListener('blur', function () {
   }
 });
 
-// 触控：点哪瞄哪，双指不处理
-window.addEventListener('touchstart', function (e) {
-  if (!playing || !game) return;
-  if (e.touches.length === 1) {
-    const t = e.touches[0];
-    pointer.x = t.clientX;
-    pointer.y = t.clientY;
-    pointer.down = true;
-    syncMouseToGame();
+window.addEventListener('blur', function () {
+  pointer.down = false;
+  pointer.right = false;
+  resetTouchControls();
+  if (game) {
+    game.mouse.down = false;
+    game.mouse.right = false;
   }
-}, { passive: true });
+});
 
-window.addEventListener('touchmove', function (e) {
-  if (!playing || !game) return;
-  if (e.touches.length === 1) {
-    const t = e.touches[0];
-    pointer.x = t.clientX;
-    pointer.y = t.clientY;
-    syncMouseToGame();
-    updateCrosshair();
+function isTouchMode() {
+  const coarse = !!(window.matchMedia &&
+    window.matchMedia('(hover: none) and (pointer: coarse)').matches);
+  const compactTouch = (navigator.maxTouchPoints || 0) > 0 && window.innerWidth <= 900;
+  return coarse || compactTouch;
+}
+
+function syncInputModeClass() {
+  document.documentElement.classList.toggle('touch-ui', isTouchMode());
+}
+
+function resetTouchControls() {
+  pointer.down = false;
+  pointer.right = false;
+  if (game) {
+    game.mouse.down = false;
+    game.mouse.right = false;
+    game.mobileMove.x = 0;
+    game.mobileMove.y = 0;
+    game.mobileMove.sprint = false;
   }
-}, { passive: true });
+  const knobs = document.querySelectorAll('.stick-knob');
+  for (let i = 0; i < knobs.length; i++) knobs[i].style.transform = 'translate(0, 0)';
+  const scopeBtn = $('touch-scope');
+  if (scopeBtn) scopeBtn.classList.remove('active');
+}
 
-window.addEventListener('touchend', function () {
+function getStickVector(el, e) {
+  const rect = el.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const radius = Math.max(24, rect.width * 0.31);
+  let x = (e.clientX - cx) / radius;
+  let y = (e.clientY - cy) / radius;
+  const len = Math.hypot(x, y);
+  if (len > 1) {
+    x /= len;
+    y /= len;
+  }
+  const knob = el.querySelector('.stick-knob');
+  if (knob) knob.style.transform = 'translate(' + (x * radius) + 'px,' + (y * radius) + 'px)';
+  return { x: x, y: y, strength: Math.min(1, len) };
+}
+
+function bindTouchStick(id, onChange, onEnd) {
+  const el = $(id);
+  if (!el) return;
+  let activePointer = null;
+
+  function move(e) {
+    if (e.pointerId !== activePointer) return;
+    e.preventDefault();
+    e.stopPropagation();
+    onChange(getStickVector(el, e), e);
+  }
+
+  function end(e) {
+    if (e.pointerId !== activePointer) return;
+    e.preventDefault();
+    e.stopPropagation();
+    activePointer = null;
+    const knob = el.querySelector('.stick-knob');
+    if (knob) knob.style.transform = 'translate(0, 0)';
+    onEnd(e);
+  }
+
+  el.addEventListener('pointerdown', function (e) {
+    if (!playing || !game || game.paused || game.ended) return;
+    e.preventDefault();
+    e.stopPropagation();
+    activePointer = e.pointerId;
+    if (el.setPointerCapture) el.setPointerCapture(e.pointerId);
+    if (typeof SFX !== 'undefined') SFX.unlock();
+    onChange(getStickVector(el, e), e);
+  });
+  el.addEventListener('pointermove', move);
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
+  el.addEventListener('lostpointercapture', function (e) {
+    if (e.pointerId === activePointer) end(e);
+  });
+}
+
+bindTouchStick('move-stick', function (v) {
+  if (!game) return;
+  game.mobileMove.x = v.x;
+  game.mobileMove.y = v.y;
+  game.mobileMove.sprint = v.strength > 0.88;
+}, function () {
+  if (!game) return;
+  game.mobileMove.x = 0;
+  game.mobileMove.y = 0;
+  game.mobileMove.sprint = false;
+});
+
+bindTouchStick('aim-stick', function (v) {
+  if (!game) return;
+  if (v.strength > 0.12) {
+    const reach = Math.min(390, Math.max(190, Math.min(window.innerWidth, window.innerHeight) * 0.48));
+    pointer.x = window.innerWidth / 2 + v.x * reach;
+    pointer.y = window.innerHeight / 2 + v.y * reach;
+  }
+  pointer.down = true;
+  syncMouseToGame();
+  updateCrosshair();
+}, function () {
   pointer.down = false;
   if (game) game.mouse.down = false;
+});
+
+function bindTouchAction(id, action) {
+  const el = $(id);
+  if (!el) return;
+  el.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!playing || !game || game.paused || game.ended) return;
+    if (typeof SFX !== 'undefined') SFX.unlock();
+    action(el);
+  });
+}
+
+bindTouchAction('touch-scope', function (el) {
+  const w = game && game.player ? getActiveWeapon(game.player) : null;
+  if (!canWeaponScope(w)) {
+    toast('当前武器不支持开镜');
+    return;
+  }
+  pointer.right = !pointer.right;
+  el.classList.toggle('active', pointer.right);
+  syncMouseToGame();
+});
+bindTouchAction('touch-reload', function () {
+  game.onKeyDown('KeyR');
+  game.onKeyUp('KeyR');
+});
+bindTouchAction('touch-medkit', function () {
+  game.onKeyDown('KeyQ');
+  game.onKeyUp('KeyQ');
+});
+bindTouchAction('touch-pickup', function () {
+  game.onKeyDown('KeyF');
+  game.onKeyUp('KeyF');
+});
+
+const weaponSlots = $('weapon-slots');
+if (weaponSlots) {
+  weaponSlots.addEventListener('mousedown', function (e) { e.stopPropagation(); });
+  weaponSlots.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+  weaponSlots.addEventListener('click', function (e) {
+    const slot = e.target.closest ? e.target.closest('[data-slot]') : null;
+    if (!slot || !game || game.paused || game.ended) return;
+    const index = Number(slot.getAttribute('data-slot'));
+    if (!Number.isFinite(index)) return;
+    game.onKeyDown('Digit' + (index + 1));
+    game.onKeyUp('Digit' + (index + 1));
+    pointer.right = false;
+    const scopeBtn = $('touch-scope');
+    if (scopeBtn) scopeBtn.classList.remove('active');
+    updateHud();
+  });
+}
+
+document.addEventListener('visibilitychange', function () {
+  if (document.hidden && playing && game && !game.paused && !game.ended) {
+    togglePause();
+  }
 });
 
 window.addEventListener('keydown', function (e) {
@@ -3526,7 +4604,15 @@ window.addEventListener('keydown', function (e) {
     togglePause();
     return;
   }
-  if (!game || game.paused) return;
+  if (!game) return;
+  if (game.paused) {
+    game.keys.add(e.code);
+    if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(e.code) >= 0) {
+      e.preventDefault();
+    }
+    return;
+  }
+  if (game.ended || !playing) return;
   game.onKeyDown(e.code);
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(e.code) >= 0) {
     e.preventDefault();
@@ -3546,13 +4632,12 @@ window.addEventListener('dragstart', function (e) {
   if (playing) e.preventDefault();
 });
 
-// 初始化
+syncInputModeClass();
 resize();
 updateCrosshair();
 
 const stored = loadStore();
 if (stored.muted && typeof SFX !== 'undefined') {
-  // SFX 默认未静音；切换一次
   if (!SFX.isMuted()) SFX.toggleMute();
   if (muteBtn) muteBtn.textContent = '音效：关';
 }
