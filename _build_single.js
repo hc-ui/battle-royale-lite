@@ -15,7 +15,6 @@ const jsOrder = [
   'entities.js',
   'game.js',
   'spatial.js',
-  'spawn_spacing.js',
   'opening_grace.js',
   'main.js',
 ];

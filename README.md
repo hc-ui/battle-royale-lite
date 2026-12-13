@@ -23,6 +23,7 @@ Browser top-down battle royale with a shrinking zone, loot, bots and sniper scop
 | 文件 | 作用 |
 | --- | --- |
 | `js/config.js` | 难度、武器、平衡参数 |
+| `js/audio.js` | 音效（Web Audio 现场合成，无音频文件） |
 | `js/world.js` | 地图、建筑、碰撞 |
 | `js/zone.js` | 缩圈 |
 | `js/entities.js` | 玩家、人机 AI、射击、拾取 |

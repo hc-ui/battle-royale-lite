@@ -3617,14 +3617,6 @@ if (typeof Game === 'function') {
 }
 
 
-/** Spawn distances are enforced by entities.js createBot + opening_grace.js wrapper.
- *  Recreating bots after Game.reset double-spawned (origReset already fills this.bots).
- *  This file stays in the loader as a no-op so index.html script order is unchanged. */
-(function patchBotSpawnSpacing() {
-  // no-op
-})();
-
-
 /** 休闲开局：跳过 origUpdateBot 的 hunt/fight，人机只搜刮/游荡（标准/困难不改）。 */
 (function openingGracePatch() {
   var _ogGame = null;
