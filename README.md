@@ -42,7 +42,7 @@ npm test                # 单元测试：碰撞、空间网格、输入、构建
 node _build_single.js   # 改完源码后重新生成 index.html 和 dist/
 ```
 
-CI 会检查提交的 `index.html` / `dist/` 是否和源码一致；推到 `main` 后自动构建并发布到 `gh-pages`，线上版本始终是最新代码。
+CI 会检查提交的 `index.html` 和 `dist/` 是否与源码一致。测试通过后，主分支的构建结果会以普通提交更新到 `gh-pages`，保留各次发布记录。
 
 ## 历史
 

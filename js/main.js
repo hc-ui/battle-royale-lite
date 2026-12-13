@@ -19,6 +19,7 @@ let nextHudAt = 0;
 let nextMinimapAt = 0;
 let matchLock = false;
 const hudCache = {};
+const stickPointers = new Map();
 
 const STORAGE_KEY = 'br_lite_v1';
 
@@ -504,15 +505,13 @@ window.addEventListener('pointercancel', function () {
   }
 });
 
-window.addEventListener('blur', function () {
-  pointer.down = false;
-  pointer.right = false;
+function releaseInputs() {
+  // Keyup and pointerup can go to a different tab or window.
+  if (game) game.keys.clear();
   resetTouchControls();
-  if (game) {
-    game.mouse.down = false;
-    game.mouse.right = false;
-  }
-});
+}
+
+window.addEventListener('blur', releaseInputs);
 
 function isTouchMode() {
   const coarse = !!(window.matchMedia &&
@@ -526,6 +525,7 @@ function syncInputModeClass() {
 }
 
 function resetTouchControls() {
+  stickPointers.clear();
   pointer.down = false;
   pointer.right = false;
   if (game) {
@@ -561,20 +561,19 @@ function getStickVector(el, e) {
 function bindTouchStick(id, onChange, onEnd) {
   const el = $(id);
   if (!el) return;
-  let activePointer = null;
 
   function move(e) {
-    if (e.pointerId !== activePointer) return;
+    if (e.pointerId !== stickPointers.get(el)) return;
     e.preventDefault();
     e.stopPropagation();
     onChange(getStickVector(el, e), e);
   }
 
   function end(e) {
-    if (e.pointerId !== activePointer) return;
+    if (e.pointerId !== stickPointers.get(el)) return;
     e.preventDefault();
     e.stopPropagation();
-    activePointer = null;
+    stickPointers.delete(el);
     const knob = el.querySelector('.stick-knob');
     if (knob) knob.style.transform = 'translate(0, 0)';
     onEnd(e);
@@ -584,7 +583,7 @@ function bindTouchStick(id, onChange, onEnd) {
     if (!playing || !game || game.paused || game.ended) return;
     e.preventDefault();
     e.stopPropagation();
-    activePointer = e.pointerId;
+    stickPointers.set(el, e.pointerId);
     if (el.setPointerCapture) el.setPointerCapture(e.pointerId);
     if (typeof SFX !== 'undefined') SFX.unlock();
     onChange(getStickVector(el, e), e);
@@ -592,9 +591,7 @@ function bindTouchStick(id, onChange, onEnd) {
   el.addEventListener('pointermove', move);
   el.addEventListener('pointerup', end);
   el.addEventListener('pointercancel', end);
-  el.addEventListener('lostpointercapture', function (e) {
-    if (e.pointerId === activePointer) end(e);
-  });
+  el.addEventListener('lostpointercapture', end);
 }
 
 bindTouchStick('move-stick', function (v) {
@@ -678,9 +675,9 @@ if (weaponSlots) {
 }
 
 document.addEventListener('visibilitychange', function () {
-  if (document.hidden && playing && game && !game.paused && !game.ended) {
-    togglePause();
-  }
+  if (!document.hidden) return;
+  releaseInputs();
+  if (playing && game && !game.paused && !game.ended) togglePause();
 });
 
 window.addEventListener('keydown', function (e) {
