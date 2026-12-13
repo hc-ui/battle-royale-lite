@@ -95,7 +95,7 @@ test('pointer release is handled on pointerup as well as mouseup', () => {
 test('html template includes the matchmaking overlay', () => {
   const src = fs.readFileSync(path.join(root, '_build_single.js'), 'utf8');
   assert.match(src, /id="match-overlay"/);
-  assert.match(src, /正在匹配/);
+  assert.match(src, /正在生成地图/);
 });
 
 test('game loop stops when the match is not playing', () => {

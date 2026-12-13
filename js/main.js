@@ -14,7 +14,7 @@ let game = null;
 let raf = 0;
 let last = 0;
 let playing = false;
-let selectedDiff = 'normal';
+let selectedDiff = 'easy';
 let nextHudAt = 0;
 let nextMinimapAt = 0;
 let matchLock = false;
@@ -22,10 +22,31 @@ const hudCache = {};
 const stickPointers = new Map();
 
 const STORAGE_KEY = 'br_lite_v1';
+let sessionStore = null;
+let lastRecordedGame = null;
+
+function validLevel(level) {
+  return level === 'easy' || level === 'normal' || level === 'hard';
+}
+
+function statValue(n) {
+  return Number.isSafeInteger(n) && n >= 0 ? n : 0;
+}
+
+function recentResults(st) {
+  if (!Array.isArray(st.recent)) return [];
+  return st.recent.filter(function (r) {
+    return r && validLevel(r.difficulty) && statValue(r.rank) >= 1 &&
+      r.rank <= DIFFICULTY_PRESETS[r.difficulty].botCount + 1 &&
+      statValue(r.kills) === r.kills && statValue(r.seconds) === r.seconds;
+  }).slice(0, 5);
+}
 
 function loadStore() {
+  if (sessionStore) return sessionStore;
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    return stored && typeof stored === 'object' && !Array.isArray(stored) ? stored : {};
   } catch (e) {
     return {};
   }
@@ -36,7 +57,10 @@ function saveStore(partial) {
   for (const k in partial) cur[k] = partial[k];
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(cur));
-  } catch (e) {}
+    sessionStore = null;
+  } catch (e) {
+    sessionStore = cur;
+  }
 }
 
 const pointer = {
@@ -54,7 +78,8 @@ function resize() {
   canvas.style.height = window.innerHeight + 'px';
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (minimap) {
-    const s = window.innerWidth < 640 ? 110 : 160;
+    const s = window.innerHeight < 500 ? 76 :
+      window.innerWidth < 640 ? 84 : window.innerWidth < 920 || isTouchMode() ? 108 : 160;
     minimap.width = s;
     minimap.height = s;
     minimap.style.width = s + 'px';
@@ -108,22 +133,60 @@ function refreshBestScoreUI() {
   const el = $('best-score');
   if (!el) return;
   const st = loadStore();
-  const best = st.bestKills || 0;
-  const wins = st.wins || 0;
-  el.textContent = '历史最佳击杀 ' + best + ' · 吃鸡 ' + wins + ' 次';
+  el.textContent = '最佳 ' + statValue(st.bestKills) + ' 淘汰 · 获胜 ' + statValue(st.wins) + ' 次';
+  const list = $('recent');
+  if (!list) return;
+  list.textContent = '';
+  const rows = recentResults(st);
+  for (const r of rows) {
+    const row = document.createElement('li');
+    if (r.rank === 1) row.className = 'winner';
+    const label = DIFFICULTY_PRESETS[r.difficulty].label;
+    for (const text of ['#' + r.rank, label, r.kills + ' 淘汰', formatTime(r.seconds)]) {
+      const field = document.createElement('span');
+      field.textContent = text;
+      row.appendChild(field);
+    }
+    list.appendChild(row);
+  }
+  const note = $('history-note');
+  if (note) note.textContent = sessionStore ? '浏览器未允许保存，本页关闭后记录将丢失。'
+    : rows.length ? '仅在本机保留最近 5 局，最新一局在最上方。' : '完成一局后，这里会显示排名和存活时间。';
 }
 
-function setDifficulty(level) {
+function recordResult(match, state) {
+  if (!match || match === lastRecordedGame || !match.ended) return;
+  lastRecordedGame = match;
+  const st = loadStore();
+  const recent = recentResults(st);
+  recent.unshift({
+    difficulty: selectedDiff, rank: state.rank, kills: statValue(state.kills),
+    seconds: statValue(Math.floor(match.time)),
+  });
+  saveStore({
+    bestKills: Math.max(statValue(st.bestKills), statValue(state.kills)),
+    wins: statValue(st.wins) + (state.result === 'win' ? 1 : 0),
+    lastRank: state.rank, recent: recent.slice(0, 5),
+  });
+}
+
+function setDifficulty(level, persist = true) {
+  if (!validLevel(level)) level = 'easy';
   selectedDiff = level;
   applyDifficulty(level);
-  saveStore({ difficulty: level });
+  if (persist) saveStore({ difficulty: level });
   const buttons = document.querySelectorAll('.diff-btn');
   for (let i = 0; i < buttons.length; i++) {
-    buttons[i].classList.toggle('active', buttons[i].getAttribute('data-diff') === level);
+    const diff = buttons[i].getAttribute('data-diff');
+    buttons[i].classList.toggle('active', diff === level);
+    buttons[i].setAttribute('aria-pressed', String(diff === level));
+    const count = buttons[i].querySelector('small');
+    if (count) count.textContent = (DIFFICULTY_PRESETS[diff].botCount + 1) + ' 人';
   }
-  const label = (DIFFICULTY_PRESETS[level] || {}).label || level;
   const tip = $('menu-diff-tip');
-  if (tip) tip.textContent = '当前难度：' + label + ' · ' + rosterLabel(WORLD.botCount);
+  const blurb = { easy: '开局有保护，适合熟悉操作', normal: '标准节奏，留意安全区变化', hard: '人数更多，挑战更密集' };
+  if (tip) tip.textContent = WORLD.botCount + ' 名电脑对手 · ' + blurb[level];
+  if (persist) refreshBestScoreUI();
 }
 
 function requestMatch() {
@@ -135,7 +198,7 @@ function requestMatch() {
   const text = $('match-overlay-text');
   const tip = $('match-overlay-tip');
   const preset = DIFFICULTY_PRESETS[selectedDiff] || {};
-  if (text) text.textContent = '正在匹配…';
+  if (text) text.textContent = '正在生成地图…';
   if (tip) tip.textContent = (preset.label || selectedDiff) + ' · ' + rosterLabel(WORLD.botCount);
   hide(menu);
   hide(resultScreen);
@@ -157,13 +220,17 @@ function startGame() {
     if (typeof SFX !== 'undefined') SFX.unlock();
     applyDifficulty(selectedDiff);
     game = new Game();
+    lastRecordedGame = null;
     if (typeof window !== 'undefined') window.game = game;
     hide(menu);
     hide(resultScreen);
     hide(pauseScreen);
     hide($('match-overlay'));
     show(hud);
-    if (hud) hud.classList.add('playing');
+    if (hud) {
+      hud.inert = false;
+      hud.classList.add('playing');
+    }
     playing = true;
     pointer.x = window.innerWidth / 2;
     pointer.y = window.innerHeight / 2;
@@ -181,6 +248,7 @@ function startGame() {
     cancelAnimationFrame(raf);
     matchLock = false;
     loop(last);
+    if (document.hidden) togglePause();
 
     var hint = $('move-hint');
     if (hint) {
@@ -188,13 +256,15 @@ function startGame() {
         ? '左摇杆移动 · 右摇杆瞄准射击 · 右侧按钮操作'
         : 'WASD 移动 · 右键/C 开镜(狙击) · F 拾枪';
       hint.classList.remove('hidden', 'fade');
-      setTimeout(function () { hint.classList.add('fade'); }, 5500);
-      setTimeout(function () { hint.classList.add('hidden'); }, 6200);
+      const match = game;
+      setTimeout(function () { if (game === match) hint.classList.add('fade'); }, 5500);
+      setTimeout(function () { if (game === match) hint.classList.add('hidden'); }, 6200);
     }
   } catch (err) {
     console.error(err);
     playing = false;
     game = null;
+    window.game = null;
     matchLock = false;
     hide(hud);
     hide($('match-overlay'));
@@ -207,6 +277,7 @@ function backToMenu() {
   playing = false;
   matchLock = false;
   cancelAnimationFrame(raf);
+  raf = 0;
   hide(hud);
   hide(pauseScreen);
   hide(resultScreen);
@@ -217,21 +288,31 @@ function backToMenu() {
   pointer.right = false;
   resetTouchControls();
   game = null;
+  lastRecordedGame = null;
   if (typeof window !== 'undefined') window.game = null;
   refreshBestScoreUI();
+  const start = $('btn-start');
+  if (start) start.focus({ preventScroll: true });
 }
 
 function togglePause() {
   if (!game || game.ended || !playing) return;
   game.paused = !game.paused;
+  if (hud) hud.inert = game.paused;
   if (game.paused) {
-    pointer.down = false;
-    pointer.right = false;
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
     resetTouchControls();
+    const status = $('pause-status');
+    if (status) status.textContent = DIFFICULTY_PRESETS[selectedDiff].label + ' · 已存活 ' + formatTime(game.time);
     show(pauseScreen);
+    const resume = $('btn-resume');
+    if (resume) resume.focus();
   } else {
     last = performance.now();
+    nextMinimapAt = nextHudAt = 0;
     hide(pauseScreen);
+    if (!raf) raf = requestAnimationFrame(loop);
   }
 }
 
@@ -242,18 +323,13 @@ function showResult() {
   const badge = $('result-badge');
   badge.textContent = win ? '胜利' : '被淘汰';
   badge.classList.toggle('lose', !win);
-  $('result-title').innerHTML = win
-    ? 'Winner Winner<br/>Chicken Dinner!'
-    : '再接再厉 · 下次吃鸡';
+  $('result-title').textContent = win ? '最后的幸存者' : '本局结束';
   $('stat-rank').textContent = '#' + s.rank;
   $('stat-kills').textContent = String(s.kills);
   $('stat-time').textContent = s.time;
   show(resultScreen);
 
-  const st = loadStore();
-  const best = Math.max(st.bestKills || 0, s.kills || 0);
-  const wins = (st.wins || 0) + (win ? 1 : 0);
-  saveStore({ bestKills: best, wins: wins, lastRank: s.rank });
+  $('btn-again').focus();
 }
 
 function updateHud() {
@@ -269,7 +345,7 @@ function updateHud() {
   setHudWidth('armorWidth', 'armor-bar', Math.max(0, Math.min(100, s.armor)));
   setHudText('weapon', 'weapon-name', s.weaponName);
   setHudText('ammo', 'ammo-text', s.ammo);
-  setHudText('medkits', 'medkit-text', '医疗包 ×' + s.medkits + ' (Q/E)');
+  setHudText('medkits', 'medkit-text', '医疗包 ×' + s.medkits + (isTouchMode() ? '' : ' (Q/E)'));
 
   const slots = $('weapon-slots');
   const slotsKey = s.weapons.map(function (w) {
@@ -346,11 +422,12 @@ function loop(ts) {
     raf = 0;
     return;
   }
-  raf = requestAnimationFrame(loop);
   if (game.paused) {
     last = ts;
+    raf = 0;
     return;
   }
+  raf = requestAnimationFrame(loop);
 
   const dt = Math.min(0.05, (ts - last) / 1000);
   last = ts;
@@ -377,7 +454,12 @@ function loop(ts) {
     pointer.down = false;
     pointer.right = false;
     resetTouchControls();
-    setTimeout(showResult, 700);
+    const finished = game;
+    recordResult(finished, finished.getHudState());
+    if (hud) hud.inert = true;
+    setTimeout(function () {
+      if (game === finished && finished.ended) showResult();
+    }, 700);
   }
 }
 
@@ -388,8 +470,8 @@ function bind(id, evt, fn) {
 }
 
 function copyShareLink() {
-  const url = location.href.split('#')[0];
-  const text = '来玩免费网页吃鸡：Battle Royale Lite\n' + url;
+  const url = location.protocol === 'file:' ? 'https://hc-ui.github.io/battle-royale-lite/' :
+    location.origin + location.pathname;
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(url).then(function () {
       toast('链接已复制，发给朋友即可玩');
@@ -399,47 +481,52 @@ function copyShareLink() {
   } else {
     prompt('复制此链接分享：', url);
   }
-  if (navigator.share) {
-    navigator.share({ title: '大逃杀轻量版', text: '网页吃鸡，点开即玩', url: url }).catch(function () {});
-  }
-  return text;
 }
 
-function toggleFullscreen() {
-  const doc = document;
-  if (!doc.fullscreenElement && !doc.webkitFullscreenElement) {
-    const el = doc.documentElement;
-    const req = el.requestFullscreen || el.webkitRequestFullscreen;
-    if (req) req.call(el);
-  } else {
-    const exit = doc.exitFullscreen || doc.webkitExitFullscreen;
-    if (exit) exit.call(doc);
+function syncFullscreen() {
+  const label = $('fullscreen-text');
+  if (label) label.textContent = document.fullscreenElement || document.webkitFullscreenElement ? '退出全屏' : '全屏';
+}
+
+async function toggleFullscreen() {
+  const root = document.documentElement;
+  const exit = document.fullscreenElement || document.webkitFullscreenElement;
+  const method = exit ? document.exitFullscreen || document.webkitExitFullscreen :
+    root.requestFullscreen || root.webkitRequestFullscreen;
+  if (!method) return toast('此浏览器不支持网页全屏，可尝试横屏游玩');
+  try {
+    await method.call(exit ? document : root);
+    syncFullscreen();
+  } catch (err) {
+    toast('未能切换全屏，请检查浏览器设置');
   }
 }
+
+document.addEventListener('fullscreenchange', syncFullscreen);
+document.addEventListener('webkitfullscreenchange', syncFullscreen);
 
 bind('btn-start', 'click', requestMatch);
 bind('btn-again', 'click', requestMatch);
 bind('btn-menu', 'click', backToMenu);
-bind('btn-resume', 'click', function () {
-  if (game) {
-    game.paused = false;
-    last = performance.now();
-    hide(pauseScreen);
-  }
-});
+bind('btn-pause', 'click', function () { if (game && !game.paused) togglePause(); });
+bind('btn-resume', 'click', function () { if (game && game.paused) togglePause(); });
 bind('btn-quit', 'click', backToMenu);
 bind('btn-share', 'click', copyShareLink);
 bind('btn-fullscreen', 'click', toggleFullscreen);
 
-var muteBtn = $('btn-mute');
-if (muteBtn) {
-  muteBtn.addEventListener('click', function () {
-    if (typeof SFX === 'undefined') return;
-    const m = SFX.toggleMute();
-    muteBtn.textContent = m ? '音效：关' : '音效：开';
-    saveStore({ muted: m });
-  });
+const muteBtn = $('btn-mute');
+function syncMuteButton(muted) {
+  if (!muteBtn) return;
+  muteBtn.textContent = muted ? '音效：关' : '音效：开';
+  muteBtn.setAttribute('aria-pressed', String(!muted));
 }
+function toggleMute() {
+  if (typeof SFX === 'undefined') return;
+  const muted = SFX.toggleMute();
+  syncMuteButton(muted);
+  saveStore({ muted: muted });
+}
+bind('btn-mute', 'click', toggleMute);
 
 var diffBtns = document.querySelectorAll('.diff-btn');
 for (let i = 0; i < diffBtns.length; i++) {
@@ -451,6 +538,10 @@ for (let i = 0; i < diffBtns.length; i++) {
 window.addEventListener('resize', function () {
   syncInputModeClass();
   resize();
+  if (game && (game.paused || game.ended)) {
+    game.draw(ctx, { width: window.innerWidth, height: window.innerHeight });
+    game.drawMinimap(mctx, minimap.width);
+  }
 });
 
 window.addEventListener('mousemove', function (e) {
@@ -462,6 +553,7 @@ window.addEventListener('mousemove', function (e) {
 
 window.addEventListener('mousedown', function (e) {
   if (typeof SFX !== 'undefined') SFX.unlock();
+  if (e.target && e.target.closest && e.target.closest('button, summary')) return;
   if (!game || game.paused || game.ended || !playing) return;
   if (!menu.classList.contains('hidden')) return;
   if (!resultScreen.classList.contains('hidden')) return;
@@ -681,22 +773,31 @@ document.addEventListener('visibilitychange', function () {
 });
 
 window.addEventListener('keydown', function (e) {
-  if (e.code === 'KeyM' && typeof SFX !== 'undefined') {
-    const m = SFX.toggleMute();
-    if (muteBtn) muteBtn.textContent = m ? '音效：关' : '音效：开';
-    saveStore({ muted: m });
+  if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  if (e.repeat && (e.code === 'KeyM' || e.code === 'F11' || e.code === 'Escape')) {
+    if (e.code === 'F11') e.preventDefault();
+    return;
   }
-  if (e.code === 'KeyF11') {
-    e.preventDefault();
-    toggleFullscreen();
+  if (e.code === 'KeyM' && typeof SFX !== 'undefined') {
+    toggleMute();
+    return;
+  }
+  if (e.code === 'F11') {
+    const root = document.documentElement;
+    if (root.requestFullscreen || root.webkitRequestFullscreen) {
+      e.preventDefault();
+      toggleFullscreen();
+    }
+    return;
   }
   if (e.code === 'Escape') {
-    if (!resultScreen.classList.contains('hidden')) return;
-    if (!menu.classList.contains('hidden')) return;
+    if (resultScreen && !resultScreen.classList.contains('hidden')) return;
+    if (menu && !menu.classList.contains('hidden')) return;
     togglePause();
     return;
   }
   if (!game) return;
+  if (e.target && e.target.tagName === 'BUTTON' && (e.code === 'Space' || e.code === 'Enter')) return;
   if (game.paused) {
     game.keys.add(e.code);
     if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(e.code) >= 0) {
@@ -729,9 +830,9 @@ resize();
 updateCrosshair();
 
 const stored = loadStore();
-if (stored.muted && typeof SFX !== 'undefined') {
+if (stored.muted === true && typeof SFX !== 'undefined') {
   if (!SFX.isMuted()) SFX.toggleMute();
-  if (muteBtn) muteBtn.textContent = '音效：关';
+  syncMuteButton(true);
 }
-setDifficulty(stored.difficulty || 'normal');
+setDifficulty(stored.difficulty, false);
 refreshBestScoreUI();

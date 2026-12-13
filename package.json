@@ -5,6 +5,6 @@
   "license": "MIT",
   "scripts": {
     "build": "node _build_single.js",
-    "test": "node tests/test_spatial.js && node --test tests/test_build.js tests/test_collision.js tests/test_config.js tests/test_input.js"
+    "test": "node tests/test_spatial.js && node --test tests/test_build.js tests/test_collision.js tests/test_config.js tests/test_input.js tests/test_lifecycle.js"
   }
 }

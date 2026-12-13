@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="description" content="免费网页大逃杀：缩圈、搜打装、狙击开镜、人机对战。点开即玩，无需下载。" />
   <meta name="theme-color" content="#0b0f14" />
   <meta property="og:title" content="大逃杀轻量版 · Battle Royale Lite" />
@@ -114,13 +114,6 @@ h2 {
   margin-bottom: 18px;
 }
 
-.subtitle {
-  color: var(--muted);
-  font-size: 0.95rem;
-  margin-bottom: 22px;
-}
-
-.menu-stats,
 .result-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -128,7 +121,6 @@ h2 {
   margin-bottom: 24px;
 }
 
-.menu-stats div,
 .result-stats div {
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid var(--line);
@@ -136,7 +128,6 @@ h2 {
   padding: 12px 8px;
 }
 
-.menu-stats span,
 .result-stats span {
   display: block;
   font-size: 11px;
@@ -144,7 +135,6 @@ h2 {
   margin-bottom: 4px;
 }
 
-.menu-stats strong,
 .result-stats strong {
   font-size: 1rem;
   color: var(--text);
@@ -537,54 +527,248 @@ kbd {
   line-height: 1.5;
 }
 
-.diff-row {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 16px;
+/* Lobby */
+#menu {
+  padding: max(40px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
+    max(32px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  background:
+    radial-gradient(ellipse at 30% 45%, #133e4570, transparent 64%),
+    linear-gradient(150deg, #0c1e27, #071219 65%);
 }
-
+.lobby {
+  position: relative;
+  width: min(100%, 1030px);
+  margin: auto;
+  background: #101f29;
+  border: 1px solid #304752;
+  border-radius: 23px;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1.24fr minmax(368px, 1fr);
+  box-shadow: 0 20px 90px #0006;
+}
+.scene {
+  position: relative;
+  background: #103341;
+  overflow: hidden;
+  isolation: isolate;
+}
+.island, .scene::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.island { z-index: -2; top: 16px; }
+.scene::after {
+  content: "";
+  z-index: -1;
+  background: radial-gradient(ellipse 72% 36% at 16% 10%, #041823dd, transparent),
+    linear-gradient(180deg, #0b2330, rgba(7,31,40,.4) 27%, transparent 47%, transparent 78%, #081c28dc);
+}
+.scene-title { padding: 38px 0 0 38px; }
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #79ecc1;
+  font: 700 12px/1.4 Consolas, monospace;
+  letter-spacing: .19em;
+}
+.emblem {
+  width: 19px;
+  height: 19px;
+  border: 1px solid;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.emblem::after {
+  content: "";
+  width: 8px;
+  height: 10px;
+  background: currentColor;
+  clip-path: polygon(50% 0,100% 100%,50% 75%,0 100%);
+}
+#game-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 13px;
+  font-size: clamp(40px, 4.7vw, 58px);
+  letter-spacing: .035em;
+  line-height: 1.2;
+  margin: 11px 0;
+  color: #f4faf9;
+}
+#game-title span {
+  font-size: .32em;
+  letter-spacing: .08em;
+  background: #9ff1cb;
+  color: #0d3936;
+  border-radius: 5px;
+  padding: 5px 8px;
+}
+.tag { color: #e2faf6; font-size: 14px; letter-spacing: .025em; text-shadow: 0 1px 4px #041720; }
+.map-caption {
+  position: absolute;
+  bottom: 23px;
+  left: 30px;
+  right: 30px;
+  color: #c9e5e5;
+  display: flex;
+  justify-content: space-between;
+  font: 12px/1.3 Consolas, var(--font);
+  letter-spacing: .08em;
+}
+.pulse-ring { transform-origin: 0 0; animation: radar 3s ease-out infinite; }
+@keyframes radar {
+  from { transform: scale(.65); opacity: 1; }
+  to { transform: scale(1.85); opacity: 0; }
+}
+.setup {
+  padding: 38px clamp(23px, 3vw, 42px) 28px;
+  color: #f2f7f9;
+  min-width: 0;
+  --line: #304450;
+  --muted: #afc3d0;
+}
+.lobby-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 19px; }
+.lobby-row h2 { font-size: 20px; margin: 0; letter-spacing: .03em; }
+.mode { font-size: 12px; color: #aac7c5; }
+.mode i { display: inline-block; width: 7px; height: 7px; background: #78ecc0; border-radius: 50%; margin-right: 4px; }
+.diff-row { display: flex; gap: 10px; }
 .diff-btn {
   flex: 1;
-  border: 1px solid var(--line);
-  background: rgba(255,255,255,0.04);
-  color: var(--muted);
-  border-radius: 10px;
-  padding: 10px 6px;
-  font-size: 0.82rem;
-  font-weight: 600;
+  font: 600 15px/1.4 var(--font);
+  border-radius: 12px;
+  background: #182a35;
+  color: #d7e3ea;
+  padding: 13px 6px;
+  border: 1px solid #354752;
   cursor: pointer;
-  font-family: inherit;
-  transition: 0.12s ease;
+  transition: background .15s, border-color .15s;
 }
-
-.diff-btn:hover {
-  color: var(--text);
-  border-color: rgba(61, 220, 151, 0.4);
+.diff-btn small { display: block; font-weight: 400; font-size: 12px; color: #a8becb; margin-top: 3px; }
+.diff-btn:hover { border-color: #90cfb8; }
+.diff-btn.active { color: #85ffd1; background: #183d39; border-color: #69eab3; }
+.diff-btn.active small { color: #85e7bf; }
+#menu-diff-tip { margin: 13px 0 21px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+#btn-start {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: linear-gradient(115deg,#76ecc1, #4edb9c);
+  border-radius: 11px;
+  padding: 16px;
+  font-size: 17px;
+  letter-spacing: .08em;
+  margin: 0;
 }
-
-.diff-btn.active {
-  color: #04140c;
-  background: linear-gradient(135deg, #3ddc97, #2bb673);
-  border-color: transparent;
-}
-
-.menu-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: 8px;
-}
-
+.play-mark { width: 13px; height: 15px; background: #0c3930; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.menu-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
 .menu-actions .btn {
-  margin-bottom: 0;
-  padding: 10px 12px;
-  font-size: 0.88rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 7px;
+  font-size: 14px;
+  color: #cfdee5;
 }
-
-.best-score {
-  margin-top: 10px;
-  font-size: 0.8rem;
-  color: var(--gold);
+.menu-actions svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; fill: none; }
+.controls-hint p, #history-note { font-size: 13px; color: var(--muted); line-height: 1.65; }
+.records { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 18px; font-size: 13px; }
+.records summary { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; list-style: none; cursor: pointer; padding: 3px 0; }
+.records summary::-webkit-details-marker { display: none; }
+.records summary::after { content: ""; width: 6px; height: 6px; transform: rotate(45deg); border: solid var(--muted); border-width: 0 1.5px 1.5px 0; margin: -3px 3px 0 6px; }
+.records[open] summary::after { transform: rotate(225deg); margin-top: 3px; }
+#best-score { color: var(--muted); margin-left: auto; font-size: 12px; }
+#recent li {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.4fr 1fr;
+  padding: 8px 10px;
+  color: #ccdee5;
+  border-radius: 7px;
+  font-variant-numeric: tabular-nums;
+}
+#recent li:nth-child(odd) { background: #192c37; }
+#recent li span:last-child { text-align: right; }
+#recent li.winner { color: #ffd480; }
+#recent, #history-note { margin-top: 10px; }
+button:focus-visible, summary:focus-visible { outline: 2px solid #ffe59f; outline-offset: 3px; }
+#pause-status { margin: -6px 0 22px; color: #aec8d6; font-size: 14px; }
+#btn-pause {
+  position: absolute;
+  z-index: 19;
+  display: grid;
+  place-items: center;
+  top: max(14px, env(safe-area-inset-top));
+  left: max(14px, env(safe-area-inset-left));
+  cursor: pointer;
+  width: 42px;
+  height: 42px;
+  background: #09171dd9;
+  color: #e0f3f1;
+  border: 1px solid #8ba7bf55;
+  border-radius: 50%;
+  touch-action: manipulation;
+}
+#btn-pause:hover { border-color: var(--accent); }
+#menu:not(.hidden) ~ #btn-mute {
+  left: auto;
+  right: max(14px, env(safe-area-inset-right));
+  top: max(12px, env(safe-area-inset-top));
+}
+#menu.hidden ~ #btn-mute {
+  left: calc(max(14px, env(safe-area-inset-left)) + 50px);
+  top: max(16px, calc(env(safe-area-inset-top) + 2px));
+  height: 38px;
+}
+@media (max-width: 765px) and (min-height: 501px), (max-width: 559px) {
+  #menu { padding: max(12px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom)); }
+  .lobby { grid-template-columns: 1fr; max-width: 470px; border-radius: 16px; }
+  .scene { height: clamp(174px, 29vh, 240px); }
+  .island { height: 154%; top: -20%; }
+  .scene::after { background: linear-gradient(108deg,#061a25 3%,#06222dcc 30%,#04222e00 87%); }
+  .scene-title { padding: 32px 0 0 20px; }
+  .wordmark { font-size: 10px; letter-spacing: .1em; gap: 6px; }
+  #game-title { font-size: 36px; gap: 10px; }
+  #game-title span { font-size: 14px; }
+  .tag { width: 155px; font-size: 12px; line-height: 1.7; }
+  .map-caption, .compass { display: none; }
+  .setup { padding: 21px 18px 19px; }
+  .lobby-row { margin-bottom: 14px; }
+  .lobby-row h2 { font-size: 18px; }
+  .diff-row { gap: 7px; }
+  .diff-btn { padding: 9px 6px; }
+  #menu-diff-tip { font-size: 12px; margin: 11px 0 15px; }
+  #btn-start { padding: 13px; }
+  .setup .controls-hint { margin-top: 16px; padding-top: 12px; }
+  .setup .controls-hint h3 { margin-bottom: 6px; }
+  .records { padding-top: 10px; margin-top: 14px; }
+  #menu:not(.hidden) ~ #btn-mute { right: 19px; top: max(19px, calc(env(safe-area-inset-top) + 7px)); padding: 7px 10px; }
+}
+@media (max-height: 500px) and (min-width: 560px) {
+  #menu { padding: 10px max(12px, env(safe-area-inset-right)) 10px max(12px, env(safe-area-inset-left)); }
+  .lobby { grid-template-columns: 1fr minmax(293px, 44%); border-radius: 15px; }
+  .scene-title { padding: 18px 12px; }
+  .wordmark { font-size: 10px; letter-spacing: .08em; }
+  #game-title { font-size: 32px; margin: 7px 0; gap: 9px; }
+  .tag, .map-caption { display: none; }
+  .setup { padding: 14px 16px; }
+  .lobby-row { margin: 0 0 10px; }
+  .lobby-row h2 { font-size: 16px; }
+  .diff-btn { padding: 6px; font-size: 14px; }
+  .diff-btn small { margin-top: 1px; }
+  #menu-diff-tip { font-size: 12px; margin: 7px 0 10px; }
+  #btn-start { padding: 10px; }
+  .menu-actions { margin-top: 8px; }
+  .menu-actions .btn { padding: 8px 4px; }
+  .setup .controls-hint { display: none; }
+  .records { margin-top: 10px; padding-top: 8px; }
+  #menu:not(.hidden) ~ #btn-mute { top: auto; bottom: 18px; left: max(22px, env(safe-area-inset-left)); right: auto; }
 }
 
 .share-toast {
@@ -643,8 +827,6 @@ kbd {
 }
 
 .touch-ui #btn-mute {
-  top: 54px;
-  left: 8px;
   padding: 6px 9px;
   font-size: 0.72rem;
 }
@@ -740,10 +922,6 @@ kbd {
     top: 10px;
     right: 10px;
   }
-  #top-bar {
-    top: 10px;
-    scale: 0.9;
-  }
   .hp-block {
     width: 126px;
     padding: 8px;
@@ -797,12 +975,6 @@ kbd {
   .touch-only {
     display: block;
   }
-  #btn-mute {
-    top: 54px;
-    left: 8px;
-    padding: 8px 11px;
-    font-size: 0.72rem;
-  }
   #kill-feed .kill-item:nth-child(n + 4) {
     display: none;
   }
@@ -811,22 +983,92 @@ kbd {
   }
 }
 
-@media (max-height: 620px) and (hover: none) and (pointer: coarse) {
-  .touch-stick {
-    width: 92px;
-    height: 92px;
+/* Touch HUD. Keep the two sticks and center controls in separate hit areas. */
+.touch-ui #bottom-hud { bottom: calc(140px + env(safe-area-inset-bottom)); }
+.touch-ui #move-hint { top: 103px; bottom: auto; text-align: center; }
+.touch-ui #zone-warn:not(.hidden) ~ #move-hint { display: none; }
+.touch-ui #pickup-hint { bottom: calc(244px + env(safe-area-inset-bottom)); }
+@media (max-width: 920px), (max-height: 500px) {
+  #minimap { right: max(10px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); }
+  #btn-pause { left: max(9px, env(safe-area-inset-left)); top: max(9px, env(safe-area-inset-top)); }
+  #menu.hidden ~ #btn-mute {
+    left: calc(max(9px, env(safe-area-inset-left)) + 49px);
+    top: max(11px, calc(env(safe-area-inset-top) + 2px));
+    padding: 6px 9px;
+    font-size: 12px;
   }
-  .stick-knob {
-    width: 42px;
-    height: 42px;
-    margin: -21px 0 0 -21px;
+  #top-bar { gap: 5px; top: max(14px, calc(env(safe-area-inset-top) + 5px)); }
+  .pill { padding: 7px 9px; font-size: 12px; }
+  #kill-feed { right: 12px; top: 130px; width: min(180px, 35vw); }
+  #kill-feed .kill-item { font-size: 11px; padding: 4px 7px; }
+  .slots { gap: 5px; }
+  .slot { width: 47px; height: 44px; }
+}
+@media (max-width: 640px) {
+  #top-bar {
+    top: calc(max(9px, env(safe-area-inset-top)) + 48px);
+    left: 9px; right: 104px; transform: none; flex-wrap: wrap; gap: 4px;
   }
-  .touch-actions {
-    right: max(118px, calc(env(safe-area-inset-right) + 118px));
+  .pill { font-size: 11px; padding: 4px 7px; }
+  #zone-info { order: 3; }
+  #bottom-hud, .touch-ui #bottom-hud { bottom: calc(129px + env(safe-area-inset-bottom)); }
+  #bottom-hud .slots { bottom: calc(100% + 5px); }
+  #bottom-hud .slot { width: 44px; height: 39px; }
+  .touch-ui .touch-stick { width: min(28vw,108px); height: min(28vw,108px); bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .touch-ui #move-stick { left: 9px; }
+  .touch-ui #aim-stick { right: 9px; }
+  .touch-ui .touch-actions {
+    right: 50%; transform: translateX(50%); bottom: calc(13px + env(safe-area-inset-bottom));
+    grid-template-columns: repeat(2, min(13vw,46px)); gap: 6px;
   }
-  #bottom-hud {
-    bottom: 108px;
+  .touch-btn { width: min(13vw,46px); height: min(13vw,46px); }
+  .touch-ui #move-hint, #move-hint, #zone-warn {
+    top: calc(max(9px, env(safe-area-inset-top)) + 108px);
+    bottom: auto; width: max-content; max-width: 94vw; font-size: 11px; text-align: center; padding: 6px 9px;
   }
+  #kill-feed { top: calc(max(9px, env(safe-area-inset-top)) + 148px); width: 44vw; }
+  #kill-feed .kill-item:nth-child(n + 3) { display: none; }
+  #pickup-hint, .touch-ui #pickup-hint { bottom: calc(264px + env(safe-area-inset-bottom)); padding: 5px 7px; font-size: 11px; }
+}
+@media (max-height: 500px) and (min-width: 520px) {
+  .touch-ui .setup .controls-hint { display: none; }
+  #top-bar {
+    top: max(11px, env(safe-area-inset-top)); gap: 4px;
+    left: calc(132px + env(safe-area-inset-left)); right: calc(95px + env(safe-area-inset-right));
+    justify-content: center; transform: none;
+  }
+  .pill { padding: 6px 8px; font-size: 11px; }
+  #zone-info { order: initial; }
+  #kill-feed { top: 96px; width: 26vw; }
+  #kill-feed .kill-item:nth-child(n + 3) { display: none; }
+  #move-hint, .touch-ui #move-hint, #zone-warn { top: 56px; bottom: auto; font-size: 11px; padding: 6px 9px; width: max-content; }
+  #pickup-hint, .touch-ui #pickup-hint { top: 92px; bottom: auto; font-size: 11px; padding: 6px 9px; }
+  .touch-ui .touch-stick { width: 88px; height: 88px; bottom: max(10px, env(safe-area-inset-bottom)); }
+  .touch-ui #move-stick { left: max(10px, env(safe-area-inset-left)); }
+  .touch-ui #aim-stick { right: max(10px, env(safe-area-inset-right)); }
+  .touch-ui .touch-actions {
+    grid-template-columns: repeat(2, 41px); gap: 6px; transform: none;
+    right: calc(max(10px, env(safe-area-inset-right)) + 98px);
+    bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  .touch-ui .touch-btn { width: 41px; height: 41px; }
+  .stick-knob { width: 42px; height: 42px; margin: -21px 0 0 -21px; }
+  #bottom-hud, .touch-ui #bottom-hud {
+    left: calc(max(10px, env(safe-area-inset-left)) + 98px);
+    right: calc(max(10px, env(safe-area-inset-right)) + 196px);
+    bottom: max(10px, env(safe-area-inset-bottom)); gap: 6px; align-items: end;
+  }
+  #bottom-hud .slots { position: absolute; bottom: calc(100% + 5px); left: 0; margin: 0; }
+  #bottom-hud .slot { width: 44px; height: 34px; font-size: 10px; }
+  #bottom-hud .hp-block, #bottom-hud .weapon-block { width: 108px; min-width: 0; height: 61px; padding: 6px; }
+  #bottom-hud .bar { height: 5px; }
+  #bottom-hud .bar-label { font-size: 10px; margin: 0 0 3px; }
+  #bottom-hud .bar-label.armor { margin-top: 4px; }
+  #weapon-name, #ammo-text { font-size: 12px; }
+  #medkit-text { font-size: 10px; margin: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
 @keyframes pulse {
@@ -847,67 +1089,190 @@ kbd {
   margin-bottom: 8px;
 }
 
-#boot-ok{position:fixed;left:12px;bottom:12px;z-index:5;color:#3ddc97;font-size:12px;opacity:.75;pointer-events:none}
   </style>
 </head>
 <body>
   <div id="app">
     <div id="menu" class="screen">
-      <div class="menu-card">
-        <p class="badge">BATTLE ROYALE LITE · ONLINE</p>
-        <h1>大逃杀轻量版</h1>
-        <p class="subtitle">缩圈 · 搜打装 · 狙击开镜 · 最后一人获胜</p>
-        <div class="menu-stats">
-          <div><span>地图</span><strong>2000×2000</strong></div>
-          <div><span>模式</span><strong>单机人机</strong></div>
-          <div><span>部署</span><strong>网页即玩</strong></div>
-        </div>
-        <div class="diff-row" id="diff-row">
-          <button type="button" class="diff-btn" data-diff="easy">休闲</button>
-          <button type="button" class="diff-btn active" data-diff="normal">标准</button>
-          <button type="button" class="diff-btn" data-diff="hard">困难</button>
-        </div>
-        <p class="menu-tips" id="menu-diff-tip">当前难度：标准 · 16 人机（共17人） · 会主动追杀</p>
-        <button id="btn-start" class="btn primary" type="button">开始匹配</button>
-        <div class="menu-actions">
-          <button id="btn-share" class="btn ghost" type="button">复制链接分享</button>
-          <button id="btn-fullscreen" class="btn ghost" type="button">全屏</button>
-        </div>
-        <p class="best-score" id="best-score">历史最佳击杀 0 · 吃鸡 0 次</p>
-        <div class="controls-hint desktop-only">
-          <h3>操作说明</h3>
-          <ul>
-            <li><kbd>W A S D</kbd> 移动 · <kbd>Shift</kbd> 冲刺</li>
-            <li><kbd>鼠标</kbd> 瞄准 · <kbd>左键</kbd> 射击</li>
-            <li><kbd>右键</kbd> / <kbd>C</kbd> 狙击开镜（约 2.3×）</li>
-            <li><kbd>R</kbd> 换弹 · <kbd>F</kbd> 拾枪 · 补给自动捡</li>
-            <li><kbd>1-4</kbd> 切枪 · <kbd>Q/E</kbd> 医疗 · <kbd>M</kbd> 音效</li>
-          </ul>
-        </div>
-        <div class="controls-hint touch-only">
-          <h3>触屏操作</h3>
-          <ul>
-            <li>左摇杆移动，推到底自动冲刺</li>
-            <li>右摇杆瞄准并射击，点武器栏切枪</li>
-            <li>使用右侧按钮开镜、换弹、医疗和拾取</li>
-          </ul>
-        </div>
-        <p class="menu-tips">纯前端单机 · 可发给好友用浏览器打开</p>
-      </div>
+      <main class="lobby">
+        <section class="scene" aria-labelledby="game-title">
+          <svg class="island" viewBox="0 0 580 560" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="sea" x2=".8" y2="1">
+      <stop stop-color="#0d212c"/><stop offset=".53" stop-color="#154453"/><stop offset="1" stop-color="#082535"/>
+    </linearGradient>
+    <linearGradient id="land" x1=".3" y1="0" x2=".65" y2="1">
+      <stop stop-color="#579474"/><stop offset="1" stop-color="#2b645c"/>
+    </linearGradient>
+    <pattern id="lattice" width="52" height="52" patternUnits="userSpaceOnUse">
+      <path d="M0 52V0h52" fill="none" stroke="#b1efff" stroke-opacity=".17" stroke-width="1"/>
+      <path d="M0 4V0h4" stroke="#c7fafe" stroke-opacity=".36" fill="none"/>
+    </pattern>
+    <pattern id="soundings" width="20" height="13" patternUnits="userSpaceOnUse">
+      <path d="M0 7l5-2 5 2 5-2 5 2" stroke="#6dbcbb" opacity=".16" fill="none"/>
+    </pattern>
+    <path id="coast" d="M29 249L58 219 91 216 98 192 123 182 128 151 180 145 193 166 234 177 269 169 301 179 321 147 371 121 414 133 437 167 480 177 514 208 507 235 531 256 515 285 489 298 486 326 499 341 490 368 453 378 441 402 413 407 401 438 377 438 364 462 342 458 306 481 265 477 239 455 195 458 178 442 143 449 116 425 111 399 86 391 67 364 75 340 53 329 57 298 39 291Z"/>
+    <clipPath id="isle"><use href="#coast"/></clipPath>
+    <g id="cedar">
+      <ellipse fill="#163932" opacity=".42" cx="4" cy="7" rx="7" ry="4"/>
+      <path fill="#194e46" d="M0-11L8 6 0 10-8 6Z"/><path fill="#3d8667" d="M0-11V8L-8 6Z"/>
+      <path fill="#72b686" d="M0-11L-5 0 0-3Z"/><path stroke="#143c3a" d="M0 7v4"/>
+    </g>
+    <g id="grove">
+      <use href="#cedar" x="-6" y="-17"/><use href="#cedar" x="12" y="-12"/>
+      <use href="#cedar" x="-22" y="-3"/><use href="#cedar"/><use href="#cedar" x="23" y="6"/>
+      <use href="#cedar" x="-11" y="14"/><use href="#cedar" x="9" y="19"/>
+    </g>
+    <g id="ridge">
+      <path fill="#123f3c" opacity=".4" d="M-38 18L-8-23 6-12 38 17 16 25-12 27Z"/>
+      <path fill="#93afa1" d="M-37 15L-8-28 16 19-14 23Z"/><path fill="#527677" d="M-8-28L16 19-5 15Z"/>
+      <path fill="#d2e1cd" d="M-8-28L2-8-8-14-15-7-13-14-20-10Z"/>
+      <path fill="#6b9788" d="M-14 22L13-14 35 16 20 24Z"/><path fill="#40696c" d="M13-14L35 16 20 24Z"/>
+      <path fill="#c1d9c8" d="M13-14L21-3 13-6 5 0Z"/>
+    </g>
+    <g id="roof">
+      <rect x="2" y="4" width="24" height="14" fill="#133a3a" opacity=".48" rx="1.5"/>
+      <rect width="23" height="14" rx="1.5" fill="#eedebb"/>
+      <path d="M0 7H23V14H0Z" fill="#b17654"/><path d="M0 0H23V7H0Z" fill="#e6a76c"/>
+      <path d="M2 7h19" stroke="#ffd59f"/>
+    </g>
+    <g id="village">
+      <path fill="#8a9971" opacity=".85" d="M-32-24H25L33 6 21 31H-31Z"/>
+      <use href="#roof" x="-28" y="-20"/><use href="#roof" x="3" y="-18"/>
+      <use href="#roof" transform="translate(-12 3) rotate(90)"/>
+      <use href="#roof" transform="translate(0 8) scale(.85)"/>
+    </g>
+    <path id="roads" d="M72 260Q123 205 168 248T254 306Q281 336 337 315L415 269 473 245
+      M145 207Q169 236 132 290T153 375L204 403Q258 406 252 365T254 306L287 239 355 178
+      M205 404L255 446 318 425 370 381Q430 357 419 323L415 269 372 231 355 178
+      M296 464L317 425 337 315 287 239 228 213 168 248"/>
+    <g id="beacon">
+      <circle r="11" fill="#092f31" stroke="#acfce1" stroke-width="1.5"/><circle r="4" fill="#82ffce"/>
+    </g>
+  </defs>
+  <rect width="580" height="560" fill="url(#sea)"/>
+  <rect width="580" height="560" fill="url(#soundings)"/>
+  <g stroke-linejoin="round" fill="none">
+    <use href="#coast" stroke="#51a5ab" stroke-width="46" opacity=".09"/>
+    <use href="#coast" stroke="#4da9ae" stroke-width="25" opacity=".22"/>
+    <use href="#coast" stroke="#76c9b3" stroke-width="12" opacity=".45"/>
+    <use href="#coast" stroke="#d4c790" stroke-width="6" fill="url(#land)"/>
+  </g>
+  <g fill="#44836f" stroke="#67a58b" stroke-width="3">
+    <path d="M24 382l10-14 16 9 2 17-19 9-14-5Z"/><path d="M508 403l20-23 18 2 10 14-11 32-26 8-13-12Z"/>
+    <path d="M226 497l22-4 11 17-14 10-26-6Z"/><path d="M405 458l11-22 25-6 8 21-29 17Z"/>
+  </g>
+  <g clip-path="url(#isle)">
+    <path fill="#669761" d="M98 231L165 196 246 229 221 305 150 363 70 341Z"/>
+    <path fill="#557c59" d="M240 208L347 151 351 220 406 284 360 347 279 310Z"/>
+    <path fill="#3c8060" d="M313 421L345 362 423 302 492 343 462 441 376 474Z"/>
+    <path fill="#769869" d="M192 361L240 334 296 376 300 451 210 459 131 421Z"/>
+    <g fill="none" stroke="#a2c78e" opacity=".3">
+      <path d="M82 347L82 273 121 239 165 229 191 191 222 202 280 222 323 182 362 143 431 209 449 252 484 302 475 350 419 358 380 420 350 422 323 449 259 460 217 429 133 422 130 385Z"/>
+      <path d="M101 330L92 281 122 252 175 238 197 207 272 241 345 178 376 164 421 222 466 306 450 338 399 354 363 405 305 436 239 421 192 406 146 393Z"/>
+      <path d="M98 262q76-55 150 14t122-10 97-39M139 383L196 365 227 339 278 343 310 396 290 427 217 408Z"/>
+    </g>
+    <path d="M216 136q35 47 8 86t-7 76 64 55q31 28 5 65l-12 71" stroke="#a4b795" stroke-width="16" fill="none"/>
+    <path d="M216 136q35 47 8 86t-7 76 64 55q31 28 5 65l-12 71" stroke="#247583" stroke-width="11" fill="none"/>
+    <use href="#roads" stroke="#4f6751" fill="none" stroke-width="9" stroke-linejoin="round"/>
+    <use href="#roads" stroke="#d9c597" fill="none" stroke-width="5" stroke-linejoin="round"/>
+    <use href="#grove" x="107" y="275"/><use href="#grove" x="167" y="316"/>
+    <use href="#grove" x="278" y="208"/><use href="#grove" x="319" y="267"/>
+    <use href="#grove" x="388" y="308"/><use href="#grove" x="461" y="307"/>
+    <use href="#grove" x="375" y="404"/><use href="#grove" x="145" y="427"/>
+    <use href="#grove" x="248" y="417"/><use href="#grove" x="194" y="197"/>
+    <use href="#grove" x="421" y="187"/><use href="#grove" x="126" y="202"/>
+    <use href="#ridge" x="159" y="282"/><use href="#ridge" x="383" y="193"/>
+    <use href="#ridge" transform="translate(216 378) scale(.85)"/>
+    <use href="#ridge" transform="translate(450 354) scale(.85)"/>
+    <use href="#village" transform="translate(156 228) rotate(-18) scale(.73)"/>
+    <use href="#village" transform="translate(389 260) rotate(-26) scale(.92)"/>
+    <use href="#village" transform="translate(136 387) rotate(25) scale(.82)"/>
+    <use href="#village" transform="translate(320 394) rotate(7)"/>
+    <use href="#village" transform="translate(269 287) rotate(23) scale(.72)"/>
+    <use href="#roof" transform="translate(233 435) rotate(-18)"/>
+    <use href="#roof" transform="translate(462 221) rotate(39)"/>
+  </g>
+  <rect width="580" height="560" fill="url(#lattice)"/>
+  <g fill="none" transform="translate(288 309)">
+    <circle r="165" stroke="#8bfbd9" stroke-opacity=".33" stroke-dasharray="4 5"/>
+    <circle r="130" fill="#45ffc9" fill-opacity=".05" stroke="#c6ffe6" stroke-width="1.8"/>
+    <circle r="119" stroke="#87ffe2" stroke-opacity=".45" stroke-width="2" stroke-dasharray="1 9"/>
+    <path d="M-141 0h23M118 0h23M0-141v23M0 118v23" stroke="#d1ffef" stroke-width="2"/>
+    <circle r="42" fill="#092727" fill-opacity=".25" stroke="#70ffc5" stroke-width="1.5"/>
+    <circle r="27" class="pulse-ring" fill="#85ffbc" fill-opacity=".15" stroke="#a3ffdb" stroke-width="2"/>
+    <path d="M0-16L12 11 0 5-12 11Z" transform="rotate(30)" fill="#fff4b9" stroke="#4b492e" stroke-width="2"/>
+  </g>
+  <use href="#beacon" x="152" y="233"/><use href="#beacon" x="393" y="266"/><use href="#beacon" x="323" y="400"/>
+  <g class="compass" transform="translate(520 74)" font-family="monospace" text-anchor="middle" fill="#c3e9ed">
+    <circle r="24" fill="#092836" fill-opacity=".7" stroke="#78b6ba" stroke-width="1"/>
+    <path d="M0-17L7 8 0 4-7 8Z" fill="#fce7a1"/><path d="M0-17V4L7 8Z" fill="#d2995d"/>
+    <text y="-32" font-size="13">N</text>
+  </g>
+</svg>
+
+          <div class="scene-title">
+            <p class="wordmark"><span class="emblem"></span> BATTLE ROYALE LITE</p>
+            <h1 id="game-title">大逃杀<span>轻量版</span></h1>
+            <p class="tag">在不断缩小的安全区内，坚持到最后。</p>
+          </div>
+          <div class="map-caption"><span>地图示意</span><span>2000 × 2000</span></div>
+        </section>
+        <section class="setup" aria-label="对局设置">
+          <div class="lobby-row">
+            <h2>选择难度</h2>
+            <span class="mode"><i></i> 单人对局</span>
+          </div>
+          <div class="diff-row" id="diff-row" role="group" aria-label="难度">
+            <button type="button" class="diff-btn active" data-diff="easy">休闲<small>13 人</small></button>
+            <button type="button" class="diff-btn" data-diff="normal">标准<small>17 人</small></button>
+            <button type="button" class="diff-btn" data-diff="hard">困难<small>23 人</small></button>
+          </div>
+          <p id="menu-diff-tip" role="status">12 名电脑对手 · 开局有保护，适合熟悉操作</p>
+          <button id="btn-start" class="btn primary" type="button"><span class="play-mark" aria-hidden="true"></span>开始对局</button>
+          <div class="menu-actions">
+            <button id="btn-share" class="btn ghost" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 7l2-2a4.2 4.2 0 0 1 6 6l-4 4a4 4 0 0 1-6 0M11 17l-2 2a4.2 4.2 0 0 1-6-6l4-4a4 4 0 0 1 6 0M9 15l6-6"/></svg>复制链接
+            </button>
+            <button id="btn-fullscreen" class="btn ghost" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg><span id="fullscreen-text">全屏</span>
+            </button>
+          </div>
+          <div class="controls-hint desktop-only">
+            <h3>操作提示</h3>
+            <ul>
+              <li><kbd>W A S D</kbd> 移动　<kbd>Shift</kbd> 冲刺　<kbd>Esc</kbd> 暂停</li>
+              <li><kbd>F</kbd> 拾取　<kbd>Q / E</kbd> 恢复　<kbd>M</kbd> 音效</li>
+            </ul>
+          </div>
+          <div class="controls-hint touch-only">
+            <h3>触屏操作</h3>
+            <p>左摇杆移动，右摇杆控制方向。横屏视野更宽，点左上角可暂停。</p>
+          </div>
+          <details class="records">
+            <summary><b>最近对局</b><span id="best-score"></span></summary>
+            <ol id="recent"></ol>
+            <p id="history-note"></p>
+          </details>
+        </section>
+      </main>
     </div>
 
     <div id="match-overlay" class="screen hidden" aria-live="polite">
       <div class="menu-card small">
         <p class="badge">MATCHMAKING</p>
-        <h2 id="match-overlay-text">正在匹配…</h2>
+        <h2 id="match-overlay-text">正在生成地图…</h2>
         <p class="menu-tips" id="match-overlay-tip">准备部署</p>
       </div>
     </div>
 
-    <button id="btn-mute" type="button">音效：开</button>
+    <button id="btn-mute" type="button" aria-label="切换音效" aria-pressed="true">音效：开</button>
 
     <div id="hud" class="hidden">
       <canvas id="game"></canvas>
+      <button type="button" id="btn-pause" title="暂停 (Esc)" aria-label="暂停游戏">
+        <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" fill="currentColor"><rect x="4" y="3" width="4" height="14" rx="1"/><rect x="12" y="3" width="4" height="14" rx="1"/></svg>
+      </button>
       <canvas id="minimap" width="160" height="160"></canvas>
       <div id="top-bar">
         <div class="pill" id="alive-count">存活 17/17</div>
@@ -949,9 +1314,10 @@ kbd {
       </div>
     </div>
 
-    <div id="pause" class="screen hidden">
+    <div id="pause" class="screen hidden" role="dialog" aria-labelledby="pause-title">
       <div class="menu-card small">
-        <h2>已暂停</h2>
+        <h2 id="pause-title">已暂停</h2>
+        <p id="pause-status"></p>
         <button id="btn-resume" class="btn primary" type="button">继续</button>
         <button id="btn-quit" class="btn ghost" type="button">返回菜单</button>
       </div>
@@ -960,7 +1326,7 @@ kbd {
     <div id="result" class="screen hidden">
       <div class="menu-card">
         <p class="badge" id="result-badge">胜利</p>
-        <h1 id="result-title">Winner Winner<br/>Chicken Dinner!</h1>
+        <h1 id="result-title">本局结束</h1>
         <div class="result-stats">
           <div><span>排名</span><strong id="stat-rank">#1</strong></div>
           <div><span>击杀</span><strong id="stat-kills">0</strong></div>
@@ -971,8 +1337,7 @@ kbd {
       </div>
     </div>
   </div>
-  <div id="share-toast" class="share-toast"></div>
-  <div id="boot-ok">网页版已加载 · 选难度后开始</div>
+  <div id="share-toast" class="share-toast" role="status"></div>
   <script>
 
 window.onerror = function(msg, src, line, col, err) {
@@ -3911,7 +4276,7 @@ let game = null;
 let raf = 0;
 let last = 0;
 let playing = false;
-let selectedDiff = 'normal';
+let selectedDiff = 'easy';
 let nextHudAt = 0;
 let nextMinimapAt = 0;
 let matchLock = false;
@@ -3919,10 +4284,31 @@ const hudCache = {};
 const stickPointers = new Map();
 
 const STORAGE_KEY = 'br_lite_v1';
+let sessionStore = null;
+let lastRecordedGame = null;
+
+function validLevel(level) {
+  return level === 'easy' || level === 'normal' || level === 'hard';
+}
+
+function statValue(n) {
+  return Number.isSafeInteger(n) && n >= 0 ? n : 0;
+}
+
+function recentResults(st) {
+  if (!Array.isArray(st.recent)) return [];
+  return st.recent.filter(function (r) {
+    return r && validLevel(r.difficulty) && statValue(r.rank) >= 1 &&
+      r.rank <= DIFFICULTY_PRESETS[r.difficulty].botCount + 1 &&
+      statValue(r.kills) === r.kills && statValue(r.seconds) === r.seconds;
+  }).slice(0, 5);
+}
 
 function loadStore() {
+  if (sessionStore) return sessionStore;
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    return stored && typeof stored === 'object' && !Array.isArray(stored) ? stored : {};
   } catch (e) {
     return {};
   }
@@ -3933,7 +4319,10 @@ function saveStore(partial) {
   for (const k in partial) cur[k] = partial[k];
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(cur));
-  } catch (e) {}
+    sessionStore = null;
+  } catch (e) {
+    sessionStore = cur;
+  }
 }
 
 const pointer = {
@@ -3951,7 +4340,8 @@ function resize() {
   canvas.style.height = window.innerHeight + 'px';
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (minimap) {
-    const s = window.innerWidth < 640 ? 110 : 160;
+    const s = window.innerHeight < 500 ? 76 :
+      window.innerWidth < 640 ? 84 : window.innerWidth < 920 || isTouchMode() ? 108 : 160;
     minimap.width = s;
     minimap.height = s;
     minimap.style.width = s + 'px';
@@ -4005,22 +4395,60 @@ function refreshBestScoreUI() {
   const el = $('best-score');
   if (!el) return;
   const st = loadStore();
-  const best = st.bestKills || 0;
-  const wins = st.wins || 0;
-  el.textContent = '历史最佳击杀 ' + best + ' · 吃鸡 ' + wins + ' 次';
+  el.textContent = '最佳 ' + statValue(st.bestKills) + ' 淘汰 · 获胜 ' + statValue(st.wins) + ' 次';
+  const list = $('recent');
+  if (!list) return;
+  list.textContent = '';
+  const rows = recentResults(st);
+  for (const r of rows) {
+    const row = document.createElement('li');
+    if (r.rank === 1) row.className = 'winner';
+    const label = DIFFICULTY_PRESETS[r.difficulty].label;
+    for (const text of ['#' + r.rank, label, r.kills + ' 淘汰', formatTime(r.seconds)]) {
+      const field = document.createElement('span');
+      field.textContent = text;
+      row.appendChild(field);
+    }
+    list.appendChild(row);
+  }
+  const note = $('history-note');
+  if (note) note.textContent = sessionStore ? '浏览器未允许保存，本页关闭后记录将丢失。'
+    : rows.length ? '仅在本机保留最近 5 局，最新一局在最上方。' : '完成一局后，这里会显示排名和存活时间。';
 }
 
-function setDifficulty(level) {
+function recordResult(match, state) {
+  if (!match || match === lastRecordedGame || !match.ended) return;
+  lastRecordedGame = match;
+  const st = loadStore();
+  const recent = recentResults(st);
+  recent.unshift({
+    difficulty: selectedDiff, rank: state.rank, kills: statValue(state.kills),
+    seconds: statValue(Math.floor(match.time)),
+  });
+  saveStore({
+    bestKills: Math.max(statValue(st.bestKills), statValue(state.kills)),
+    wins: statValue(st.wins) + (state.result === 'win' ? 1 : 0),
+    lastRank: state.rank, recent: recent.slice(0, 5),
+  });
+}
+
+function setDifficulty(level, persist = true) {
+  if (!validLevel(level)) level = 'easy';
   selectedDiff = level;
   applyDifficulty(level);
-  saveStore({ difficulty: level });
+  if (persist) saveStore({ difficulty: level });
   const buttons = document.querySelectorAll('.diff-btn');
   for (let i = 0; i < buttons.length; i++) {
-    buttons[i].classList.toggle('active', buttons[i].getAttribute('data-diff') === level);
+    const diff = buttons[i].getAttribute('data-diff');
+    buttons[i].classList.toggle('active', diff === level);
+    buttons[i].setAttribute('aria-pressed', String(diff === level));
+    const count = buttons[i].querySelector('small');
+    if (count) count.textContent = (DIFFICULTY_PRESETS[diff].botCount + 1) + ' 人';
   }
-  const label = (DIFFICULTY_PRESETS[level] || {}).label || level;
   const tip = $('menu-diff-tip');
-  if (tip) tip.textContent = '当前难度：' + label + ' · ' + rosterLabel(WORLD.botCount);
+  const blurb = { easy: '开局有保护，适合熟悉操作', normal: '标准节奏，留意安全区变化', hard: '人数更多，挑战更密集' };
+  if (tip) tip.textContent = WORLD.botCount + ' 名电脑对手 · ' + blurb[level];
+  if (persist) refreshBestScoreUI();
 }
 
 function requestMatch() {
@@ -4032,7 +4460,7 @@ function requestMatch() {
   const text = $('match-overlay-text');
   const tip = $('match-overlay-tip');
   const preset = DIFFICULTY_PRESETS[selectedDiff] || {};
-  if (text) text.textContent = '正在匹配…';
+  if (text) text.textContent = '正在生成地图…';
   if (tip) tip.textContent = (preset.label || selectedDiff) + ' · ' + rosterLabel(WORLD.botCount);
   hide(menu);
   hide(resultScreen);
@@ -4054,13 +4482,17 @@ function startGame() {
     if (typeof SFX !== 'undefined') SFX.unlock();
     applyDifficulty(selectedDiff);
     game = new Game();
+    lastRecordedGame = null;
     if (typeof window !== 'undefined') window.game = game;
     hide(menu);
     hide(resultScreen);
     hide(pauseScreen);
     hide($('match-overlay'));
     show(hud);
-    if (hud) hud.classList.add('playing');
+    if (hud) {
+      hud.inert = false;
+      hud.classList.add('playing');
+    }
     playing = true;
     pointer.x = window.innerWidth / 2;
     pointer.y = window.innerHeight / 2;
@@ -4078,6 +4510,7 @@ function startGame() {
     cancelAnimationFrame(raf);
     matchLock = false;
     loop(last);
+    if (document.hidden) togglePause();
 
     var hint = $('move-hint');
     if (hint) {
@@ -4085,13 +4518,15 @@ function startGame() {
         ? '左摇杆移动 · 右摇杆瞄准射击 · 右侧按钮操作'
         : 'WASD 移动 · 右键/C 开镜(狙击) · F 拾枪';
       hint.classList.remove('hidden', 'fade');
-      setTimeout(function () { hint.classList.add('fade'); }, 5500);
-      setTimeout(function () { hint.classList.add('hidden'); }, 6200);
+      const match = game;
+      setTimeout(function () { if (game === match) hint.classList.add('fade'); }, 5500);
+      setTimeout(function () { if (game === match) hint.classList.add('hidden'); }, 6200);
     }
   } catch (err) {
     console.error(err);
     playing = false;
     game = null;
+    window.game = null;
     matchLock = false;
     hide(hud);
     hide($('match-overlay'));
@@ -4104,6 +4539,7 @@ function backToMenu() {
   playing = false;
   matchLock = false;
   cancelAnimationFrame(raf);
+  raf = 0;
   hide(hud);
   hide(pauseScreen);
   hide(resultScreen);
@@ -4114,21 +4550,31 @@ function backToMenu() {
   pointer.right = false;
   resetTouchControls();
   game = null;
+  lastRecordedGame = null;
   if (typeof window !== 'undefined') window.game = null;
   refreshBestScoreUI();
+  const start = $('btn-start');
+  if (start) start.focus({ preventScroll: true });
 }
 
 function togglePause() {
   if (!game || game.ended || !playing) return;
   game.paused = !game.paused;
+  if (hud) hud.inert = game.paused;
   if (game.paused) {
-    pointer.down = false;
-    pointer.right = false;
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
     resetTouchControls();
+    const status = $('pause-status');
+    if (status) status.textContent = DIFFICULTY_PRESETS[selectedDiff].label + ' · 已存活 ' + formatTime(game.time);
     show(pauseScreen);
+    const resume = $('btn-resume');
+    if (resume) resume.focus();
   } else {
     last = performance.now();
+    nextMinimapAt = nextHudAt = 0;
     hide(pauseScreen);
+    if (!raf) raf = requestAnimationFrame(loop);
   }
 }
 
@@ -4139,18 +4585,13 @@ function showResult() {
   const badge = $('result-badge');
   badge.textContent = win ? '胜利' : '被淘汰';
   badge.classList.toggle('lose', !win);
-  $('result-title').innerHTML = win
-    ? 'Winner Winner<br/>Chicken Dinner!'
-    : '再接再厉 · 下次吃鸡';
+  $('result-title').textContent = win ? '最后的幸存者' : '本局结束';
   $('stat-rank').textContent = '#' + s.rank;
   $('stat-kills').textContent = String(s.kills);
   $('stat-time').textContent = s.time;
   show(resultScreen);
 
-  const st = loadStore();
-  const best = Math.max(st.bestKills || 0, s.kills || 0);
-  const wins = (st.wins || 0) + (win ? 1 : 0);
-  saveStore({ bestKills: best, wins: wins, lastRank: s.rank });
+  $('btn-again').focus();
 }
 
 function updateHud() {
@@ -4166,7 +4607,7 @@ function updateHud() {
   setHudWidth('armorWidth', 'armor-bar', Math.max(0, Math.min(100, s.armor)));
   setHudText('weapon', 'weapon-name', s.weaponName);
   setHudText('ammo', 'ammo-text', s.ammo);
-  setHudText('medkits', 'medkit-text', '医疗包 ×' + s.medkits + ' (Q/E)');
+  setHudText('medkits', 'medkit-text', '医疗包 ×' + s.medkits + (isTouchMode() ? '' : ' (Q/E)'));
 
   const slots = $('weapon-slots');
   const slotsKey = s.weapons.map(function (w) {
@@ -4243,11 +4684,12 @@ function loop(ts) {
     raf = 0;
     return;
   }
-  raf = requestAnimationFrame(loop);
   if (game.paused) {
     last = ts;
+    raf = 0;
     return;
   }
+  raf = requestAnimationFrame(loop);
 
   const dt = Math.min(0.05, (ts - last) / 1000);
   last = ts;
@@ -4274,7 +4716,12 @@ function loop(ts) {
     pointer.down = false;
     pointer.right = false;
     resetTouchControls();
-    setTimeout(showResult, 700);
+    const finished = game;
+    recordResult(finished, finished.getHudState());
+    if (hud) hud.inert = true;
+    setTimeout(function () {
+      if (game === finished && finished.ended) showResult();
+    }, 700);
   }
 }
 
@@ -4285,8 +4732,8 @@ function bind(id, evt, fn) {
 }
 
 function copyShareLink() {
-  const url = location.href.split('#')[0];
-  const text = '来玩免费网页吃鸡：Battle Royale Lite\n' + url;
+  const url = location.protocol === 'file:' ? 'https://hc-ui.github.io/battle-royale-lite/' :
+    location.origin + location.pathname;
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(url).then(function () {
       toast('链接已复制，发给朋友即可玩');
@@ -4296,47 +4743,52 @@ function copyShareLink() {
   } else {
     prompt('复制此链接分享：', url);
   }
-  if (navigator.share) {
-    navigator.share({ title: '大逃杀轻量版', text: '网页吃鸡，点开即玩', url: url }).catch(function () {});
-  }
-  return text;
 }
 
-function toggleFullscreen() {
-  const doc = document;
-  if (!doc.fullscreenElement && !doc.webkitFullscreenElement) {
-    const el = doc.documentElement;
-    const req = el.requestFullscreen || el.webkitRequestFullscreen;
-    if (req) req.call(el);
-  } else {
-    const exit = doc.exitFullscreen || doc.webkitExitFullscreen;
-    if (exit) exit.call(doc);
+function syncFullscreen() {
+  const label = $('fullscreen-text');
+  if (label) label.textContent = document.fullscreenElement || document.webkitFullscreenElement ? '退出全屏' : '全屏';
+}
+
+async function toggleFullscreen() {
+  const root = document.documentElement;
+  const exit = document.fullscreenElement || document.webkitFullscreenElement;
+  const method = exit ? document.exitFullscreen || document.webkitExitFullscreen :
+    root.requestFullscreen || root.webkitRequestFullscreen;
+  if (!method) return toast('此浏览器不支持网页全屏，可尝试横屏游玩');
+  try {
+    await method.call(exit ? document : root);
+    syncFullscreen();
+  } catch (err) {
+    toast('未能切换全屏，请检查浏览器设置');
   }
 }
+
+document.addEventListener('fullscreenchange', syncFullscreen);
+document.addEventListener('webkitfullscreenchange', syncFullscreen);
 
 bind('btn-start', 'click', requestMatch);
 bind('btn-again', 'click', requestMatch);
 bind('btn-menu', 'click', backToMenu);
-bind('btn-resume', 'click', function () {
-  if (game) {
-    game.paused = false;
-    last = performance.now();
-    hide(pauseScreen);
-  }
-});
+bind('btn-pause', 'click', function () { if (game && !game.paused) togglePause(); });
+bind('btn-resume', 'click', function () { if (game && game.paused) togglePause(); });
 bind('btn-quit', 'click', backToMenu);
 bind('btn-share', 'click', copyShareLink);
 bind('btn-fullscreen', 'click', toggleFullscreen);
 
-var muteBtn = $('btn-mute');
-if (muteBtn) {
-  muteBtn.addEventListener('click', function () {
-    if (typeof SFX === 'undefined') return;
-    const m = SFX.toggleMute();
-    muteBtn.textContent = m ? '音效：关' : '音效：开';
-    saveStore({ muted: m });
-  });
+const muteBtn = $('btn-mute');
+function syncMuteButton(muted) {
+  if (!muteBtn) return;
+  muteBtn.textContent = muted ? '音效：关' : '音效：开';
+  muteBtn.setAttribute('aria-pressed', String(!muted));
 }
+function toggleMute() {
+  if (typeof SFX === 'undefined') return;
+  const muted = SFX.toggleMute();
+  syncMuteButton(muted);
+  saveStore({ muted: muted });
+}
+bind('btn-mute', 'click', toggleMute);
 
 var diffBtns = document.querySelectorAll('.diff-btn');
 for (let i = 0; i < diffBtns.length; i++) {
@@ -4348,6 +4800,10 @@ for (let i = 0; i < diffBtns.length; i++) {
 window.addEventListener('resize', function () {
   syncInputModeClass();
   resize();
+  if (game && (game.paused || game.ended)) {
+    game.draw(ctx, { width: window.innerWidth, height: window.innerHeight });
+    game.drawMinimap(mctx, minimap.width);
+  }
 });
 
 window.addEventListener('mousemove', function (e) {
@@ -4359,6 +4815,7 @@ window.addEventListener('mousemove', function (e) {
 
 window.addEventListener('mousedown', function (e) {
   if (typeof SFX !== 'undefined') SFX.unlock();
+  if (e.target && e.target.closest && e.target.closest('button, summary')) return;
   if (!game || game.paused || game.ended || !playing) return;
   if (!menu.classList.contains('hidden')) return;
   if (!resultScreen.classList.contains('hidden')) return;
@@ -4578,22 +5035,31 @@ document.addEventListener('visibilitychange', function () {
 });
 
 window.addEventListener('keydown', function (e) {
-  if (e.code === 'KeyM' && typeof SFX !== 'undefined') {
-    const m = SFX.toggleMute();
-    if (muteBtn) muteBtn.textContent = m ? '音效：关' : '音效：开';
-    saveStore({ muted: m });
+  if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  if (e.repeat && (e.code === 'KeyM' || e.code === 'F11' || e.code === 'Escape')) {
+    if (e.code === 'F11') e.preventDefault();
+    return;
   }
-  if (e.code === 'KeyF11') {
-    e.preventDefault();
-    toggleFullscreen();
+  if (e.code === 'KeyM' && typeof SFX !== 'undefined') {
+    toggleMute();
+    return;
+  }
+  if (e.code === 'F11') {
+    const root = document.documentElement;
+    if (root.requestFullscreen || root.webkitRequestFullscreen) {
+      e.preventDefault();
+      toggleFullscreen();
+    }
+    return;
   }
   if (e.code === 'Escape') {
-    if (!resultScreen.classList.contains('hidden')) return;
-    if (!menu.classList.contains('hidden')) return;
+    if (resultScreen && !resultScreen.classList.contains('hidden')) return;
+    if (menu && !menu.classList.contains('hidden')) return;
     togglePause();
     return;
   }
   if (!game) return;
+  if (e.target && e.target.tagName === 'BUTTON' && (e.code === 'Space' || e.code === 'Enter')) return;
   if (game.paused) {
     game.keys.add(e.code);
     if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(e.code) >= 0) {
@@ -4626,15 +5092,13 @@ resize();
 updateCrosshair();
 
 const stored = loadStore();
-if (stored.muted && typeof SFX !== 'undefined') {
+if (stored.muted === true && typeof SFX !== 'undefined') {
   if (!SFX.isMuted()) SFX.toggleMute();
-  if (muteBtn) muteBtn.textContent = '音效：关';
+  syncMuteButton(true);
 }
-setDifficulty(stored.difficulty || 'normal');
+setDifficulty(stored.difficulty, false);
 refreshBestScoreUI();
 
-  var ok = document.getElementById('boot-ok');
-  if (ok) setTimeout(function(){ ok.style.display='none'; }, 3500);
 } catch (e) {
   window.onerror(String(e && e.message || e), 'inline', 0, 0, e);
 }

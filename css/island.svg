@@ -1,0 +1,114 @@
+<svg class="island" viewBox="0 0 580 560" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="sea" x2=".8" y2="1">
+      <stop stop-color="#0d212c"/><stop offset=".53" stop-color="#154453"/><stop offset="1" stop-color="#082535"/>
+    </linearGradient>
+    <linearGradient id="land" x1=".3" y1="0" x2=".65" y2="1">
+      <stop stop-color="#579474"/><stop offset="1" stop-color="#2b645c"/>
+    </linearGradient>
+    <pattern id="lattice" width="52" height="52" patternUnits="userSpaceOnUse">
+      <path d="M0 52V0h52" fill="none" stroke="#b1efff" stroke-opacity=".17" stroke-width="1"/>
+      <path d="M0 4V0h4" stroke="#c7fafe" stroke-opacity=".36" fill="none"/>
+    </pattern>
+    <pattern id="soundings" width="20" height="13" patternUnits="userSpaceOnUse">
+      <path d="M0 7l5-2 5 2 5-2 5 2" stroke="#6dbcbb" opacity=".16" fill="none"/>
+    </pattern>
+    <path id="coast" d="M29 249L58 219 91 216 98 192 123 182 128 151 180 145 193 166 234 177 269 169 301 179 321 147 371 121 414 133 437 167 480 177 514 208 507 235 531 256 515 285 489 298 486 326 499 341 490 368 453 378 441 402 413 407 401 438 377 438 364 462 342 458 306 481 265 477 239 455 195 458 178 442 143 449 116 425 111 399 86 391 67 364 75 340 53 329 57 298 39 291Z"/>
+    <clipPath id="isle"><use href="#coast"/></clipPath>
+    <g id="cedar">
+      <ellipse fill="#163932" opacity=".42" cx="4" cy="7" rx="7" ry="4"/>
+      <path fill="#194e46" d="M0-11L8 6 0 10-8 6Z"/><path fill="#3d8667" d="M0-11V8L-8 6Z"/>
+      <path fill="#72b686" d="M0-11L-5 0 0-3Z"/><path stroke="#143c3a" d="M0 7v4"/>
+    </g>
+    <g id="grove">
+      <use href="#cedar" x="-6" y="-17"/><use href="#cedar" x="12" y="-12"/>
+      <use href="#cedar" x="-22" y="-3"/><use href="#cedar"/><use href="#cedar" x="23" y="6"/>
+      <use href="#cedar" x="-11" y="14"/><use href="#cedar" x="9" y="19"/>
+    </g>
+    <g id="ridge">
+      <path fill="#123f3c" opacity=".4" d="M-38 18L-8-23 6-12 38 17 16 25-12 27Z"/>
+      <path fill="#93afa1" d="M-37 15L-8-28 16 19-14 23Z"/><path fill="#527677" d="M-8-28L16 19-5 15Z"/>
+      <path fill="#d2e1cd" d="M-8-28L2-8-8-14-15-7-13-14-20-10Z"/>
+      <path fill="#6b9788" d="M-14 22L13-14 35 16 20 24Z"/><path fill="#40696c" d="M13-14L35 16 20 24Z"/>
+      <path fill="#c1d9c8" d="M13-14L21-3 13-6 5 0Z"/>
+    </g>
+    <g id="roof">
+      <rect x="2" y="4" width="24" height="14" fill="#133a3a" opacity=".48" rx="1.5"/>
+      <rect width="23" height="14" rx="1.5" fill="#eedebb"/>
+      <path d="M0 7H23V14H0Z" fill="#b17654"/><path d="M0 0H23V7H0Z" fill="#e6a76c"/>
+      <path d="M2 7h19" stroke="#ffd59f"/>
+    </g>
+    <g id="village">
+      <path fill="#8a9971" opacity=".85" d="M-32-24H25L33 6 21 31H-31Z"/>
+      <use href="#roof" x="-28" y="-20"/><use href="#roof" x="3" y="-18"/>
+      <use href="#roof" transform="translate(-12 3) rotate(90)"/>
+      <use href="#roof" transform="translate(0 8) scale(.85)"/>
+    </g>
+    <path id="roads" d="M72 260Q123 205 168 248T254 306Q281 336 337 315L415 269 473 245
+      M145 207Q169 236 132 290T153 375L204 403Q258 406 252 365T254 306L287 239 355 178
+      M205 404L255 446 318 425 370 381Q430 357 419 323L415 269 372 231 355 178
+      M296 464L317 425 337 315 287 239 228 213 168 248"/>
+    <g id="beacon">
+      <circle r="11" fill="#092f31" stroke="#acfce1" stroke-width="1.5"/><circle r="4" fill="#82ffce"/>
+    </g>
+  </defs>
+  <rect width="580" height="560" fill="url(#sea)"/>
+  <rect width="580" height="560" fill="url(#soundings)"/>
+  <g stroke-linejoin="round" fill="none">
+    <use href="#coast" stroke="#51a5ab" stroke-width="46" opacity=".09"/>
+    <use href="#coast" stroke="#4da9ae" stroke-width="25" opacity=".22"/>
+    <use href="#coast" stroke="#76c9b3" stroke-width="12" opacity=".45"/>
+    <use href="#coast" stroke="#d4c790" stroke-width="6" fill="url(#land)"/>
+  </g>
+  <g fill="#44836f" stroke="#67a58b" stroke-width="3">
+    <path d="M24 382l10-14 16 9 2 17-19 9-14-5Z"/><path d="M508 403l20-23 18 2 10 14-11 32-26 8-13-12Z"/>
+    <path d="M226 497l22-4 11 17-14 10-26-6Z"/><path d="M405 458l11-22 25-6 8 21-29 17Z"/>
+  </g>
+  <g clip-path="url(#isle)">
+    <path fill="#669761" d="M98 231L165 196 246 229 221 305 150 363 70 341Z"/>
+    <path fill="#557c59" d="M240 208L347 151 351 220 406 284 360 347 279 310Z"/>
+    <path fill="#3c8060" d="M313 421L345 362 423 302 492 343 462 441 376 474Z"/>
+    <path fill="#769869" d="M192 361L240 334 296 376 300 451 210 459 131 421Z"/>
+    <g fill="none" stroke="#a2c78e" opacity=".3">
+      <path d="M82 347L82 273 121 239 165 229 191 191 222 202 280 222 323 182 362 143 431 209 449 252 484 302 475 350 419 358 380 420 350 422 323 449 259 460 217 429 133 422 130 385Z"/>
+      <path d="M101 330L92 281 122 252 175 238 197 207 272 241 345 178 376 164 421 222 466 306 450 338 399 354 363 405 305 436 239 421 192 406 146 393Z"/>
+      <path d="M98 262q76-55 150 14t122-10 97-39M139 383L196 365 227 339 278 343 310 396 290 427 217 408Z"/>
+    </g>
+    <path d="M216 136q35 47 8 86t-7 76 64 55q31 28 5 65l-12 71" stroke="#a4b795" stroke-width="16" fill="none"/>
+    <path d="M216 136q35 47 8 86t-7 76 64 55q31 28 5 65l-12 71" stroke="#247583" stroke-width="11" fill="none"/>
+    <use href="#roads" stroke="#4f6751" fill="none" stroke-width="9" stroke-linejoin="round"/>
+    <use href="#roads" stroke="#d9c597" fill="none" stroke-width="5" stroke-linejoin="round"/>
+    <use href="#grove" x="107" y="275"/><use href="#grove" x="167" y="316"/>
+    <use href="#grove" x="278" y="208"/><use href="#grove" x="319" y="267"/>
+    <use href="#grove" x="388" y="308"/><use href="#grove" x="461" y="307"/>
+    <use href="#grove" x="375" y="404"/><use href="#grove" x="145" y="427"/>
+    <use href="#grove" x="248" y="417"/><use href="#grove" x="194" y="197"/>
+    <use href="#grove" x="421" y="187"/><use href="#grove" x="126" y="202"/>
+    <use href="#ridge" x="159" y="282"/><use href="#ridge" x="383" y="193"/>
+    <use href="#ridge" transform="translate(216 378) scale(.85)"/>
+    <use href="#ridge" transform="translate(450 354) scale(.85)"/>
+    <use href="#village" transform="translate(156 228) rotate(-18) scale(.73)"/>
+    <use href="#village" transform="translate(389 260) rotate(-26) scale(.92)"/>
+    <use href="#village" transform="translate(136 387) rotate(25) scale(.82)"/>
+    <use href="#village" transform="translate(320 394) rotate(7)"/>
+    <use href="#village" transform="translate(269 287) rotate(23) scale(.72)"/>
+    <use href="#roof" transform="translate(233 435) rotate(-18)"/>
+    <use href="#roof" transform="translate(462 221) rotate(39)"/>
+  </g>
+  <rect width="580" height="560" fill="url(#lattice)"/>
+  <g fill="none" transform="translate(288 309)">
+    <circle r="165" stroke="#8bfbd9" stroke-opacity=".33" stroke-dasharray="4 5"/>
+    <circle r="130" fill="#45ffc9" fill-opacity=".05" stroke="#c6ffe6" stroke-width="1.8"/>
+    <circle r="119" stroke="#87ffe2" stroke-opacity=".45" stroke-width="2" stroke-dasharray="1 9"/>
+    <path d="M-141 0h23M118 0h23M0-141v23M0 118v23" stroke="#d1ffef" stroke-width="2"/>
+    <circle r="42" fill="#092727" fill-opacity=".25" stroke="#70ffc5" stroke-width="1.5"/>
+    <circle r="27" class="pulse-ring" fill="#85ffbc" fill-opacity=".15" stroke="#a3ffdb" stroke-width="2"/>
+    <path d="M0-16L12 11 0 5-12 11Z" transform="rotate(30)" fill="#fff4b9" stroke="#4b492e" stroke-width="2"/>
+  </g>
+  <use href="#beacon" x="152" y="233"/><use href="#beacon" x="393" y="266"/><use href="#beacon" x="323" y="400"/>
+  <g class="compass" transform="translate(520 74)" font-family="monospace" text-anchor="middle" fill="#c3e9ed">
+    <circle r="24" fill="#092836" fill-opacity=".7" stroke="#78b6ba" stroke-width="1"/>
+    <path d="M0-17L7 8 0 4-7 8Z" fill="#fce7a1"/><path d="M0-17V4L7 8Z" fill="#d2995d"/>
+    <text y="-32" font-size="13">N</text>
+  </g>
+</svg>

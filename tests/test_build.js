@@ -31,6 +31,7 @@ test('production bundle includes the casual opening-grace patch', () => {
   };
   copy('_build_single.js');
   copy('css/style.css');
+  copy('css/island.svg');
   for (const name of fs.readdirSync(path.join(root, 'js'))) {
     copy(path.join('js', name));
   }
@@ -48,4 +49,11 @@ test('production bundle includes the casual opening-grace patch', () => {
   assert.match(html, /botOpenWindow/);
   const dist = fs.readFileSync(path.join(tmp, 'dist', 'index.html'), 'utf8');
   assert.match(dist, /openingGracePatch/);
+  assert.equal(dist, html);
+  assert.equal(fs.readFileSync(path.join(tmp, 'dist', '404.html'), 'utf8'), html);
+  assert.match(html, /class="island"/);
+  assert.match(html, /id="btn-pause"/);
+  assert.doesNotMatch(html, /<(?:link|script|img) [^>]*(?:href|src)="(?:https?:|\.\/|css\/|js\/)/);
+  const ids = [...html.matchAll(/\sid="([\w-]+)"/g)].map(m => m[1]);
+  assert.equal(new Set(ids).size, ids.length);
 });
